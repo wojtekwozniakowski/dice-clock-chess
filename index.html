@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- One file, no build step. Put it on any https web host as index.html and open it on both phones: one hosts, the other joins.
+     The script has three parts: the chess rules and the recording, the connection between the phones, and the screen. -->
+<title>Dice clock chess</title>
+<meta name="claude:search" content="A two-player chess game for phones where a die is the clock. Each turn a player throws a die that shows 4 to 9 and gets that many seconds to move. One phone hosts and the other joins with a code, or two people share one screen. Every turn is recorded, so players can take back 1, 2, 3 or 5 moves, even after checkmate. Bold red, white and black board game look. Also known as dice chess, blitz chess or chess with takebacks.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#c4122a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap">
+<style>
+/* One look in every theme: a red casino die, white and black sides, a blush board. */
+:root{color-scheme:light;--red:#c4122a;--deep:#960b1e;--ink:#21080e;--light:#ffede6;--dark:#f09e90;--sun:#ffd24a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--red);color:#fff;font:500 16px/1.4 Rubik,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;overscroll-behavior:none;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+main,section{height:100%}
+h1,h2,p{margin:0}
+h1,h2,b{font-weight:800;line-height:1.05;letter-spacing:-.01em}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--sun);outline-offset:-3px}
+.w{--bg:#fff;--fg:var(--ink);--fill:#fff;--line:var(--ink)}
+.b{--bg:var(--ink);--fg:#fff;--fill:var(--ink);--line:#fff}
+.pc{display:block;width:100%;height:100%;pointer-events:none}
+.icon{display:grid;place-items:center;width:44px;height:44px}
+.icon svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.sr{position:absolute;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- The six pieces. --fill and --line come from the side, white or black. -->
+<svg style="position:absolute;width:0;height:0" aria-hidden="true">
+  <defs>
+    <g id="foot"><path d="M12.5 43.5h23a1.5 1.5 0 0 0 1.5-1.5v-2.2a3.3 3.3 0 0 0-3.3-3.3H14.3a3.3 3.3 0 0 0-3.3 3.3V42a1.5 1.5 0 0 0 1.5 1.5z"/></g>
+    <symbol id="p" viewBox="1.5 -.7 45 45"><g fill="var(--fill)" stroke="var(--edge,var(--ink))" stroke-width="2.2" stroke-linejoin="round"><path d="M19.5 21h9c.2 6.5 1.8 10.8 5.5 15.5H14c3.7-4.7 5.3-9 5.5-15.5z"/><circle cx="24" cy="15" r="7.2"/><use href="#foot"/></g></symbol>
+    <symbol id="r" viewBox="1.5 -.7 45 45"><g fill="var(--fill)" stroke="var(--edge,var(--ink))" stroke-width="2.2" stroke-linejoin="round"><path d="M12 8h6v4h3.5V8h5v4H30V8h6v10.5l-4 3.5v10.5l3 4H13l3-4V22l-4-3.5z"/><use href="#foot"/></g><path d="M16.5 22h15M16.5 32h15" fill="none" stroke="var(--line)" stroke-width="2"/></symbol>
+    <symbol id="b" viewBox="1.5 -.7 45 45"><g fill="var(--fill)" stroke="var(--edge,var(--ink))" stroke-width="2.2" stroke-linejoin="round"><path d="M24 10c7 5 10.3 9.7 10.3 14.8 0 3.7-1.8 6.2-4.3 8.2l1.5 3.5h-15L18 33c-2.5-2-4.3-4.5-4.3-8.2C13.7 19.7 17 15 24 10z"/><circle cx="24" cy="7.3" r="3"/><use href="#foot"/></g><path d="M24 17v9.5M19.3 21.7h9.4M18 32.8h12" fill="none" stroke="var(--line)" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="n" viewBox="1.5 -.7 45 45"><g fill="var(--fill)" stroke="var(--edge,var(--ink))" stroke-width="2.2" stroke-linejoin="round"><path d="M20 5.5l4.2 4.7c8.8.9 13.8 8.3 13.8 18.8 0 2.8-.4 5.2-1.2 7.5H16.5c0-6.8 7-8.8 7.3-14.3-2.3 1.9-4.9 2.1-7.1 3.2-1.9 1-2.8 3-4.7 3-2.5 0-4.2-2.2-4.1-4.3.1-1.8 1.3-2.9 2.2-4.4 1.1-1.8 1.3-4.3 2.9-6.3 1-1.3 2.7-2.2 4.9-3z"/><use href="#foot"/></g><circle cx="17.8" cy="16" r="1.9" fill="var(--line)"/><path d="M28.5 15c3.8 3.2 5.2 8 5 14.5" fill="none" stroke="var(--line)" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="q" viewBox="1.5 -.7 45 45"><g fill="var(--fill)" stroke="var(--edge,var(--ink))" stroke-width="2.2" stroke-linejoin="round"><path d="M7 15.5l7.3 8-1.3-13.5 6.7 11.5L24 8.5l4.3 13L35 10l-1.3 13.5 7.3-8-5.3 17.5 1.3 3.5H11l1.3-3.5z"/><circle cx="6.7" cy="13.3" r="2.7"/><circle cx="13" cy="8.5" r="2.7"/><circle cx="24" cy="6.5" r="2.7"/><circle cx="35" cy="8.5" r="2.7"/><circle cx="41.3" cy="13.3" r="2.7"/><use href="#foot"/></g><path d="M13.3 32c6.5-2.3 14.9-2.3 21.4 0" fill="none" stroke="var(--line)" stroke-width="2.2"/></symbol>
+    <symbol id="k" viewBox="1.5 -.7 45 45"><path d="M24 3v11M19.3 7h9.4" fill="none" stroke="var(--edge,var(--ink))" stroke-width="6.4" stroke-linecap="round"/><path d="M24 3v11M19.3 7h9.4" fill="none" stroke="var(--fill)" stroke-width="2.2" stroke-linecap="round"/><g fill="var(--fill)" stroke="var(--edge,var(--ink))" stroke-width="2.2" stroke-linejoin="round"><path d="M24 17.5c1.6-4.3 5-6 8.5-5.7 4.6.4 7.8 4.1 7.3 8.9-.5 4.9-4.3 7.8-4.8 12.3l1 3.5H12l1-3.5c-.5-4.5-4.3-7.4-4.8-12.3-.5-4.8 2.7-8.5 7.3-8.9 3.5-.3 6.9 1.4 8.5 5.7z"/><use href="#foot"/></g><path d="M24 18v11.5M13.8 32c6-2.3 14.4-2.3 20.4 0" fill="none" stroke="var(--line)" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<main>
+<style>
+#lobby{position:relative;display:grid;grid-template-rows:1fr auto}
+.poster{display:flex;flex-direction:column;overflow:hidden;padding:22px 20px 0}
+.poster h1{font-size:clamp(40px,12.5vw,60px);line-height:.95;max-width:6em}
+.poster p{font-size:17px;max-width:20em;margin-top:12px}
+.poster claude-share{position:absolute;top:14px;right:12px;--claude-color:#fff;--claude-background:transparent}
+.poster svg{flex:1;min-height:150px;margin-top:10px;overflow:visible}
+#lobby nav{background:#fff;color:var(--ink);padding:16px 16px 20px;display:grid;gap:8px}
+#lobby nav button{min-height:62px;padding:8px 18px;text-align:left;font-weight:700;font-size:19px;line-height:1.25;background:var(--light)}
+#lobby nav small{display:block;font-size:15px;font-weight:500}
+#lobby nav #host{background:var(--red);color:#fff}
+#lobby nav #join{background:var(--ink);color:#fff}
+#lobby nav #resume{background:var(--sun)}
+@media (min-aspect-ratio:1/1){#lobby{grid-template:1fr/1.3fr 1fr}.poster{padding:40px 40px 0}#lobby nav{align-content:center;padding:32px}}
+</style>
+<section id="lobby" hidden>
+  <div class="poster">
+    <claude-share></claude-share>
+    <h1>Dice clock chess</h1>
+    <p>Throw the die. It shows 4 to 9, and that is how many seconds you get to move.</p>
+    <svg viewBox="40 24 310 270" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+      <path d="M195 246L1600 880 200 880z" fill="#a90e23"/>
+      <g stroke-width="22" stroke-linejoin="round">
+        <path d="M75 186l120 60v130l-120-60z" fill="#d92640" stroke="#d92640"/>
+        <path d="M195 246l120-60v130l-120 60z" fill="#8c0a1b" stroke="#8c0a1b"/>
+        <path d="M195 126l120 60-120 60-120-60z" fill="#ee4058" stroke="#ee4058"/>
+      </g>
+      <g fill="#fff">
+        <g transform="matrix(1.2 .6 0 1.3 75 186)"><circle cx="20" cy="20" r="9.5"/><circle cx="50" cy="20" r="9.5"/><circle cx="80" cy="20" r="9.5"/><circle cx="20" cy="50" r="9.5"/><circle cx="50" cy="50" r="9.5"/><circle cx="80" cy="50" r="9.5"/><circle cx="20" cy="80" r="9.5"/><circle cx="50" cy="80" r="9.5"/><circle cx="80" cy="80" r="9.5"/></g>
+        <g transform="matrix(1.2 -.6 0 1.3 195 246)" opacity=".92"><circle cx="20" cy="20" r="9.5"/><circle cx="20" cy="50" r="9.5"/><circle cx="20" cy="80" r="9.5"/><circle cx="50" cy="50" r="9.5"/><circle cx="80" cy="20" r="9.5"/><circle cx="80" cy="50" r="9.5"/><circle cx="80" cy="80" r="9.5"/></g>
+        <g transform="matrix(1.2 .6 1.2 -.6 75 186)"><circle cx="16" cy="16" r="8.5"/><circle cx="84" cy="84" r="8.5"/><circle cx="16" cy="84" r="8.5"/><circle cx="84" cy="16" r="8.5"/></g>
+      </g>
+      <ellipse cx="216" cy="190" rx="66" ry="25" fill="#d62d45"/>
+      <use class="w" href="#n" x="103" y="22" width="184" height="184"/>
+    </svg>
+  </div>
+  <nav>
+    <button id="resume" hidden></button>
+    <button id="host">Host a game<small>This phone keeps the game</small></button>
+    <button id="join">Join a game<small>Use the code from the other phone</small></button>
+    <button id="local">Play on one phone<small>Two players, one screen</small></button>
+  </nav>
+</section>
+
+<style>
+.meet{display:flex;flex-direction:column;align-items:center;gap:16px;padding:8px 20px 24px;text-align:center;overflow-y:auto}
+.meet>.icon{align-self:flex-start;margin-left:-10px}
+.meet h2{font-size:clamp(30px,8.5vw,42px);max-width:11em}
+.meet p{max-width:24em}
+#qr{background:#fff;padding:22px;width:min(240px,62vw)}
+#qr svg{display:block;width:100%;height:auto}
+#code,#digits{font-weight:800;font-size:clamp(52px,17vw,84px);line-height:1;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+#digits{width:min(100%,420px);height:104px;padding:0 0 0 .04em;border:0;border-radius:0;text-align:center;background:#fff;color:var(--ink);outline-offset:-6px}
+#digits::placeholder{color:#e9c9c2}
+.go{min-height:52px;padding:10px 24px;background:#fff;color:var(--ink);font-weight:700;font-size:18px}
+.pair{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+#side{border:0;margin:0;padding:0;display:flex;align-items:center;gap:4px}
+#side legend{float:left;padding:0 12px 0 0;font-weight:700}
+#side label{position:relative;display:grid;place-items:center;min-width:88px;height:48px;background:var(--bg);color:var(--fg);font-weight:700;opacity:.6;cursor:pointer}
+#side label:has(:checked){opacity:1;box-shadow:0 0 0 3px var(--sun)}
+#side input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+#open{display:grid;gap:8px;width:min(100%,420px)}
+</style>
+<section id="wait" class="meet" hidden>
+  <button class="icon leave" aria-label="Back to the start"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
+  <h2>Waiting for the other player</h2>
+  <p id="how"></p>
+  <div id="qr" hidden></div>
+  <output id="code"></output>
+  <div class="pair"><claude-share hidden><button class="go">Invite the other player</button></claude-share><button id="share" class="go" hidden></button></div>
+  <fieldset id="side"><legend>You play</legend><label class="w"><input type="radio" name="side" value="host" checked>White</label><label class="b"><input type="radio" name="side" value="guest">Black</label></fieldset>
+  <p id="waitsay" role="status"></p>
+</section>
+
+<section id="joining" class="meet" hidden>
+  <button class="icon leave" aria-label="Back to the start"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
+  <h2>Join a game</h2>
+  <label for="digits">Enter the 5-digit code from the other phone</label>
+  <input id="digits" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="00000">
+  <div id="open"></div>
+  <p id="joinsay" role="status"></p>
+</section>
+
+<style>
+#game{container-type:size;position:relative;overflow:hidden}
+.table{--s:min(100vw,100vh - 246px);height:100%;display:grid;grid-template:44px auto minmax(92px,136px) 60px 50px/min(100%,max(var(--s),440px));justify-content:center;align-content:space-between;padding-bottom:6px}
+@supports (width:1cqw){.table{--s:min(100cqw,100cqh - 256px)}}
+.table header{display:flex;align-items:center}
+.table header p{flex:1;text-align:center;font-weight:700}
+.table header i{display:inline-block;width:10px;height:10px;margin-right:8px;border-radius:50%;border:2px solid #fff}
+.table header i.on{background:#fff}
+#board{justify-self:center;position:relative;width:var(--s);height:var(--s);display:grid;grid-template:repeat(8,minmax(0,1fr))/repeat(8,minmax(0,1fr));touch-action:none;--edge:var(--ink)}
+.sq{position:relative;background:var(--light)}
+.sq.d{background:var(--dark)}
+.sq.last{background:#ffe08a}.sq.d.last{background:#f5bd45}
+.sq.sel,.sq.d.sel{background:var(--sun)}
+.sq.chk,.sq.d.chk{background:var(--red)}
+.sq.dot::after,.sq.hit::after{content:"";position:absolute;inset:34%;border-radius:50%;background:var(--ink);opacity:.38}
+.sq.hit::after{inset:5%;background:none;border:4px solid var(--ink);opacity:.55}
+.sq i{position:absolute;font:700 clamp(9px,calc(var(--s)/36),14px)/1 Rubik,system-ui,sans-serif;color:#b0525f}
+.sq.d i{color:#7c1626}
+.sq i.f{right:3px;bottom:3px}.sq i.r{left:3px;top:3px}
+.sq .pc{position:absolute;inset:3%;width:94%;height:94%}
+.sq .lift{z-index:3}
+.sq.aim{box-shadow:inset 0 0 0 4px var(--ink)}
+.sq:has(.lift){z-index:3}
+#promo{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);z-index:4;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px;background:var(--red);width:62%}
+#promo button{aspect-ratio:1;background:var(--light);padding:8%}
+#panel{container-type:inline-size;display:flex;align-items:stretch;background:var(--bg);color:var(--fg)}
+#throw{flex:1;display:flex;align-items:center;gap:16px;padding:8px 16px;text-align:left;color:inherit}
+#die{flex:none;width:74px;height:74px;padding:11px;gap:5px;border-radius:17px;background:var(--red);box-shadow:inset 0 -6px 0 var(--deep);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr)}
+#die i{border-radius:50%;background:#fff;opacity:0;transform:scale(.3);transition:.12s}
+#die i.on{opacity:1;transform:none}
+#king{flex:none;width:64px;height:64px;--edge:var(--fg)}
+#title{display:block;font-size:26px}
+#title.big{font-size:clamp(28px,11.2cqi,44px);white-space:nowrap;font-variant-numeric:tabular-nums}
+#sub{display:block;margin-top:4px;line-height:1.3}
+#acts{display:grid;align-content:center;gap:6px;padding:8px 12px 8px 0}
+#acts button{min-height:44px;padding:4px 14px;background:var(--red);color:#fff;font-weight:700;line-height:1.15}
+#acts button+button{background:none;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.mine #die{animation:ask 1.5s ease-in-out infinite}
+#panel.toss #die{animation:toss .65s linear}
+.hurry #title{color:var(--red)}
+.b.hurry #title{color:var(--sun)}
+@keyframes ask{0%,60%,100%{transform:none}70%{transform:rotate(-9deg)}80%{transform:rotate(8deg)}90%{transform:rotate(-4deg)}}
+@keyframes toss{0%{transform:none}30%{transform:translateY(-26px) rotate(170deg) scale(1.12)}62%{transform:rotate(330deg)}76%{transform:translateY(-7px) rotate(350deg)}100%{transform:rotate(360deg)}}
+#back{display:flex;align-items:center;gap:6px;padding:0 12px}
+#back span{flex:1 0 auto;font-weight:700}
+#back button{flex:0 1 54px;height:46px;background:var(--deep);font-weight:700;font-size:20px}
+#back button:disabled{opacity:.45}
+.over #back button:enabled{background:#fff;color:var(--ink)}
+#tape{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;padding:0 12px}
+#tape::-webkit-scrollbar{display:none}
+#tape button{flex:none;display:flex;align-items:center;gap:3px;height:44px;padding:0 10px 0 5px;background:var(--bg);color:var(--fg);--edge:var(--fg);font-weight:700}
+#tape svg{width:25px;height:25px}
+#tape .word{padding:0 12px}
+#tape .gone{opacity:.42}
+#tape .at{box-shadow:inset 0 -5px 0 var(--sun)}
+@container (max-height:640px){#king{display:none}#title{font-size:22px}#sub{margin-top:2px;font-size:15px}}
+@container (min-aspect-ratio:11/10){.table{--s:min(100cqh - 32px,100cqw - 372px);grid-template:44px minmax(110px,150px) 64px 1fr/var(--s) minmax(300px,380px);column-gap:24px;row-gap:12px;align-content:center;padding:16px;height:100%;max-height:calc(var(--s) + 32px);margin:auto 0}
+  #board{grid-row:1/-1}#tape{flex-wrap:wrap;align-content:flex-start;overflow:hidden auto;padding:0}#back{padding:0}}
+</style>
+<section id="game" hidden>
+  <div class="table">
+    <header>
+      <button class="icon leave" aria-label="Leave the game"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
+      <p><i id="lamp"></i><span id="who"></span></p>
+      <button class="icon" id="flip" aria-label="Turn the board round"><svg viewBox="0 0 24 24"><path d="M8 20V5M3.5 9.5L8 5l4.5 4.5M16 4v15M11.5 14.5L16 19l4.5-4.5"/></svg></button>
+    </header>
+    <div id="board" role="group" aria-label="Chess board"><div id="promo" role="group" aria-label="Turn the pawn into" hidden></div></div>
+    <div id="panel">
+      <button id="throw">
+        <span id="die" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <svg id="king" aria-hidden="true" hidden><use href="#k"/></svg>
+        <span><b id="title"></b><span id="sub"></span></span>
+      </button>
+      <div id="acts" hidden><button id="act1"></button><button id="act2"></button></div>
+    </div>
+    <div id="back"><span>Take back</span><button data-n="1" aria-label="Take back 1 move">1</button><button data-n="2" aria-label="Take back 2 moves">2</button><button data-n="3" aria-label="Take back 3 moves">3</button><button data-n="5" aria-label="Take back 5 moves">5</button></div>
+    <div id="tape" role="group" aria-label="Recorded moves"></div>
+  </div>
+  <p id="live" class="sr" aria-live="polite"></p>
+</section>
+</main>
+
+<script>
+'use strict';
+/* Chess rules and the game recording. No screen or network code in here.
+   Squares run 0 (a8) to 63 (h1). Capital letters are White's pieces.
+   A recorded turn is a short string: the die, then the move. "6e2e4" is a throw of 6 and e2 to e4,
+   "5e7e8q" promotes to a queen, and "4" alone means the 4 seconds ran out and the turn was missed. */
+const Rules = (() => {
+  const side = p => !p ? '' : p < 'a' ? 'w' : 'b';
+  const other = t => t === 'w' ? 'b' : 'w';
+  const at = (x, y) => x >= 0 && x < 8 && y >= 0 && y < 8 ? y * 8 + x : -1;
+  const name = i => 'abcdefgh'[i % 8] + (8 - (i >> 3));
+  const square = s => at('abcdefgh'.indexOf(s[0]), 8 - s[1]);
+  const diag = [[1, 1], [1, -1], [-1, 1], [-1, -1]], line = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  const steps = {
+    n: [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]],
+    b: diag, r: line, q: [...diag, ...line], k: [...diag, ...line]
+  };
+
+  // Is square i attacked by side t?
+  function attacked(b, i, t) {
+    const x = i % 8, y = i >> 3;
+    const is = (j, kinds) => j >= 0 && side(b[j]) === t && kinds.includes(b[j].toLowerCase());
+    const dy = t === 'w' ? 1 : -1;
+    if (is(at(x - 1, y + dy), 'p') || is(at(x + 1, y + dy), 'p')) return true;
+    if (steps.n.some(([dx, dy]) => is(at(x + dx, y + dy), 'n'))) return true;
+    if (steps.k.some(([dx, dy]) => is(at(x + dx, y + dy), 'k'))) return true;
+    return [[diag, 'bq'], [line, 'rq']].some(([dirs, kinds]) => dirs.some(([dx, dy]) => {
+      let n = 1, j;
+      while ((j = at(x + dx * n, y + dy * n)) >= 0 && !b[j]) n++;
+      return is(j, kinds);
+    }));
+  }
+
+  // The board after a move. Decides nothing about whether the move is allowed.
+  const homes = { 60: 'KQ', 4: 'kq', 63: 'K', 56: 'Q', 7: 'k', 0: 'q' };
+  function play(s, f, t, promo) {
+    const b = s.b.slice(), p = b[f], k = p.toLowerCase(), taken = b[t], white = s.t === 'w';
+    b[f] = '';
+    b[t] = promo ? (white ? promo.toUpperCase() : promo) : p;
+    if (k === 'p' && t === s.ep) b[t + (white ? 8 : -8)] = '';
+    if (k === 'k' && Math.abs(t - f) === 2) {
+      const from = t > f ? f + 3 : f - 4;
+      b[(f + t) / 2] = b[from];
+      b[from] = '';
+    }
+    const lost = (homes[f] || '') + (homes[t] || '');
+    let ep = -1;
+    if (k === 'p' && Math.abs(t - f) === 16) {
+      const foe = white ? 'p' : 'P', x = t % 8, y = t >> 3;
+      if ([at(x - 1, y), at(x + 1, y)].some(i => i >= 0 && b[i] === foe)) ep = (f + t) / 2;
+    }
+    return { b, t: other(s.t), c: [...s.c].filter(r => !lost.includes(r)).join(''), ep, h: k === 'p' || taken ? 0 : s.h + 1 };
+  }
+
+  const inCheck = (s, t = s.t) => attacked(s.b, s.b.indexOf(t === 'w' ? 'K' : 'k'), other(t));
+
+  // Every legal move, as strings: "e2e4", "e7e8q".
+  function legal(s) {
+    const { b, t } = s, white = t === 'w', up = white ? -1 : 1, out = [];
+    const add = (f, to, promo = '') => {
+      const n = play(s, f, to, promo);
+      if (!inCheck(n, t)) out.push(name(f) + name(to) + promo);
+    };
+    b.forEach((p, f) => {
+      if (side(p) !== t) return;
+      const x = f % 8, y = f >> 3, k = p.toLowerCase();
+      if (k === 'p') {
+        const put = to => (to >> 3) % 7 ? add(f, to) : [...'qrbn'].forEach(q => add(f, to, q));
+        const one = at(x, y + up), two = at(x, y + 2 * up);
+        if (!b[one]) {
+          put(one);
+          if (y === (white ? 6 : 1) && !b[two]) put(two);
+        }
+        for (const to of [at(x - 1, y + up), at(x + 1, y + up)])
+          if (to >= 0 && (side(b[to]) === other(t) || to === s.ep)) put(to);
+        return;
+      }
+      for (const [dx, dy] of steps[k]) for (let n = 1; ; n++) {
+        const to = at(x + dx * n, y + dy * n);
+        if (to < 0 || side(b[to]) === t) break;
+        add(f, to);
+        if (b[to] || k === 'n' || k === 'k') break;
+      }
+      if (k === 'k' && !attacked(b, f, other(t))) {
+        const safe = i => !attacked(b, i, other(t));
+        if (s.c.includes(white ? 'K' : 'k') && !b[f + 1] && !b[f + 2] && safe(f + 1)) add(f, f + 2);
+        if (s.c.includes(white ? 'Q' : 'q') && !b[f - 1] && !b[f - 2] && !b[f - 3] && safe(f - 1)) add(f, f - 2);
+      }
+    });
+    return out;
+  }
+
+  // Too few pieces left for anyone to mate.
+  function bare(b) {
+    const left = b.map((p, i) => ({ k: p.toLowerCase(), i })).filter(p => p.k && p.k !== 'k');
+    if (left.length < 2) return !left.length || 'nb'.includes(left[0].k);
+    const shade = p => ((p.i >> 3) + p.i) % 2;
+    return left.every(p => p.k === 'b' && shade(p) === shade(left[0]));
+  }
+
+  const fill = s => ({ ...s, key: s.b.map(p => p || '-').join('') + s.t + s.c + s.ep, check: inCheck(s), moves: legal(s), over: '', win: '' });
+  const start = fill({ b: [...'rnbqkbnrpppppppp', ...Array(32).fill(''), ...'PPPPPPPPRNBQKBNR'], t: 'w', c: 'KQkq', ep: -1, h: 0 });
+
+  // The position after one more recorded turn. `past` is every position so far.
+  function next(past, turn) {
+    const s = past[past.length - 1], m = turn.slice(1);
+    if (!m) {                                               // the time ran out
+      if (s.check) return { ...s, over: 'time', win: other(s.t), missed: s.t, moves: [], from: -1, to: -1 };
+      const n = fill({ b: s.b, t: other(s.t), c: s.c, ep: -1, h: s.h + 1 });
+      return Object.assign(settle(past, n), { missed: s.t, from: -1, to: -1 });
+    }
+    const f = square(m), t = square(m.slice(2)), k = s.b[f].toLowerCase();
+    const n = fill(play(s, f, t, m[4]));
+    return Object.assign(settle(past, n), { from: f, to: t, piece: s.b[f], took: !!s.b[t] || (k === 'p' && t === s.ep), promo: m[4] || '' });
+  }
+  function settle(past, n) {
+    if (!n.moves.length) return Object.assign(n, n.check ? { over: 'mate', win: other(n.t) } : { over: 'stale' });
+    const over = bare(n.b) ? 'bare' : past.filter(p => p.key === n.key).length > 1 ? 'three' : n.h >= 100 ? 'fifty' : '';
+    return Object.assign(n, { over, moves: over ? [] : n.moves });
+  }
+
+  return { side, other, name, square, legal, play, inCheck, start, next, fill };
+})();
+
+/* The game itself: what is recorded and what a player may ask for.
+   `log` is the recording. Everything on the board is worked out from it, so going back is just a shorter log.
+   `cut` holds the turns that were taken back, until a new turn replaces them. `th` counts throws, so a late message about an old throw is ignored. */
+const Game = (() => {
+  const fresh = (white = 'host', n = 1) => ({ n, white, log: [], cut: [], roll: 0, th: 0, id: 0, note: '' });
+  const throwDie = () => 4 + crypto.getRandomValues(new Uint32Array(1))[0] % 6;   // 4, 5, 6, 7, 8 or 9
+
+  // Positions for a log: [start, after turn 1, after turn 2, ...]. Works out only what is new, and may run on past the end of the log.
+  let done = [], line = [Rules.start];
+  function positions(log) {
+    let same = 0;
+    while (same < log.length && log[same] === done[same]) same++;
+    if (same < log.length) {
+      done = done.slice(0, same);
+      line = line.slice(0, same + 1);
+      for (const turn of log.slice(same)) { line.push(Rules.next(line, turn)); done.push(turn); }
+    }
+    return line;
+  }
+  const now = g => positions(g.log)[g.log.length];
+
+  // A player's request. Returns the new game, or null when the request no longer makes sense.
+  function ask(g, who, a) {
+    const p = now(g), n = g.log.length, all = [...g.log, ...g.cut];
+    const turn = who === p.t && !p.over && a.th === g.th;
+    const to = (change) => ({ ...g, roll: 0, note: '', ...change, id: g.id + 1 });
+    const record = t => to({ log: [...g.log, t], cut: [] });
+    switch (a.do) {
+      case 'throw': return turn && !g.roll ? to({ roll: throwDie(), th: g.th + 1 }) : null;
+      case 'move': return turn && g.roll && p.moves.includes(a.m) ? record(g.roll + a.m) : null;
+      case 'miss': return turn && g.roll ? record('' + g.roll) : null;
+      case 'go': return Number.isInteger(a.to) && a.to >= 0 && a.to <= all.length && a.to !== n   // back or forward in the recording
+        ? to({ log: all.slice(0, a.to), cut: all.slice(a.to), note: who + (a.to < n ? '-' : '+') + Math.abs(a.to - n) }) : null;
+      case 'void': return g.roll ? to({}) : null;           // the connection dropped mid-turn: that throw does not count
+      case 'new': return a.n === g.n ? { ...fresh(g.white === 'host' ? 'guest' : 'host', g.n + 1), th: g.th, id: g.id + 1 } : null;
+    }
+    return null;
+  }
+
+  // Checks a game that came from storage or from the other phone.
+  const turnOk = t => /^[4-9]([a-h][1-8][a-h][1-8][qrbn]?)?$/.test(t);
+  function read(g) {
+    try {
+      const { n, white, log, cut, roll, th, id, note } = g;
+      if (![n, roll, th, id].every(Number.isInteger) || !['host', 'guest'].includes(white) || (roll && (roll < 4 || roll > 9))) return null;
+      if (![log, cut].every(l => Array.isArray(l) && l.every(turnOk)) || !/^([wb]?[+-]\d+)?$/.test(note)) return null;
+      const line = positions(log);
+      for (let i = 0; i < log.length; i++) if (line[i].over || (log[i][1] && !line[i].moves.includes(log[i].slice(1)))) return null;
+      return { n, white, log, cut, roll, th, id, note };
+    } catch { return null; }
+  }
+  return { fresh, positions, now, ask, read };
+})();
+</script>
+
+<script>
+/* The connection between the two phones.
+   The host phone keeps the game and sends all of it after every change. The guest phone only sends requests ("throw", "move e2e4").
+   Two ways to connect, with the same shape: link(options) returns { send, quiet, shut } and calls hear(message), up(true or false), say(problem).
+   - peerLink: straight from phone to phone with WebRTC. Used wherever this page is hosted.
+   - roomLink: inside Claude, where WebRTC is not allowed, through the page's shared room. */
+
+// The phones are introduced by the free PeerJS server; after that the game goes straight from one to the other.
+// To use your own server: { host: 'peer.example.com', port: 443, path: '/', secure: true }
+// For mobile networks that block direct lines, add your TURN server: config: { iceServers: [{ urls: 'turn:...', username: '...', credential: '...' }] }
+const MEET = window.MEET || {};
+const PEERJS = ['https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', 'https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js'];
+const QRCODE = ['https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js', 'https://unpkg.com/qrcode-generator@2.0.4/dist/qrcode.js'];
+
+// Only for the copy that lives inside Claude: its address and its one game code. Not used on the web.
+const HOME = { page: '', code: '' };
+
+const digits = n => [...crypto.getRandomValues(new Uint32Array(n))].map(x => x % 10).join('');
+async function load(list) {
+  for (const src of list) {
+    const ok = await new Promise(done => {
+      const s = document.createElement('script');
+      s.src = src; s.onload = () => done(true); s.onerror = () => done(false);
+      document.head.append(s);
+    });
+    if (ok) return;
+  }
+  throw Error('offline');
+}
+
+function peerLink({ host, code, me, hear, up, say }) {
+  const id = 'dice-clock-chess-' + code;
+  let peer, conn = null, seat = '', heard = 0, live = false, off = false, opening = false, fails = 0, timer;
+  const set = on => { if (on !== live) { live = on; up(on); } };
+  const later = ms => { clearTimeout(timer); timer = setTimeout(step, ms); };
+
+  // Works out what is missing and does it: a place at the meeting point, then a line to the host.
+  function step() {
+    if (off) return;
+    if (!peer || peer.destroyed) return open();
+    if (peer.disconnected) { peer.reconnect(); return later(4000); }
+    if (!host && !conn && peer.open) dial();
+  }
+  async function open() {
+    if (opening) return;
+    opening = true;
+    const ok = window.Peer || await load(PEERJS).then(() => true, () => false);
+    opening = false;
+    if (off) return;
+    if (!ok) { say('offline'); return later(4000); }
+    peer = new Peer(host ? id : id + '-' + digits(10), { token: me, ...MEET });
+    peer.on('open', () => { say('ok'); later(0); });
+    peer.on('disconnected', () => later(1000));
+    peer.on('connection', c => {
+      if (!host) return c.close();
+      c.on('data', d => fromGuest(c, d));
+      c.on('close', () => { if (c === conn) { conn = null; set(false); } });
+    });
+    peer.on('error', e => {
+      if (e.type === 'browser-incompatible') return say('old');
+      if (e.type === 'unavailable-id') say('taken');
+      else if (e.type === 'peer-unavailable') { conn = null; say('nobody'); }
+      else if (!live) say('offline');
+      later(2000);
+    });
+  }
+  function dial() {
+    const c = conn = peer.connect(id, { reliable: true, serialization: 'json' });
+    const slow = setTimeout(() => { if (c === conn) { say('slow'); hangUp(); if (++fails % 2 === 0) peer.disconnect(); } }, 12000);
+    c.on('open', () => { clearTimeout(slow); fails = 0; heard = Date.now(); c.send({ hi: me }); });
+    c.on('data', d => {
+      if (c !== conn || !d || typeof d !== 'object') return;
+      heard = Date.now();
+      if (d.full || d.moved) { say(d.full ? 'full' : 'moved'); set(false); return shut(); }
+      set(true);
+      if (!d.ping) hear(d);
+    });
+    c.on('close', () => { clearTimeout(slow); if (c === conn) hangUp(); });
+    c.on('error', () => { if (c === conn) hangUp(); });
+  }
+  function hangUp() {
+    const c = conn;
+    conn = null;
+    c?.close();
+    set(false);
+    later(800);
+  }
+  function fromGuest(c, d) {
+    if (!d || typeof d !== 'object') return;
+    if (d.hi) {
+      if (live && c !== conn && d.hi !== seat) { c.send({ full: 1 }); return setTimeout(() => c.close(), 1000); }
+      const old = conn;
+      conn = c; seat = d.hi;
+      if (old && old !== c) { old.send({ moved: 1 }); setTimeout(() => old.close(), 1000); }
+    }
+    if (c !== conn) return;
+    heard = Date.now();
+    set(true);
+    if (!d.ping) hear(d);
+  }
+  const beat = setInterval(() => {
+    if (conn?.open) conn.send({ ping: 1 });
+    if (conn?.open && Date.now() - heard > 7000) host ? set(false) : hangUp();
+  }, 2000);
+  const wake = () => { if (!document.hidden) { heard = Math.max(heard, Date.now() - 4000); later(100); } };
+  document.addEventListener('visibilitychange', wake);
+  const rejoin = () => { if (peer?.open) peer.disconnect(); };       // new network: register again, the line to the other phone stays
+  addEventListener('online', rejoin);
+  function shut() {
+    off = true;
+    clearTimeout(timer); clearInterval(beat);
+    document.removeEventListener('visibilitychange', wake);
+    removeEventListener('online', rejoin);
+    peer?.destroy();
+  }
+  step();
+  return { send: d => { if (conn?.open) conn.send(d); }, quiet: () => Date.now() - heard, shut };
+}
+
+function roomLink({ host, code, me, hear, up, say }) {
+  let room, live = false, off = false, mine = { code, host, me, t: Date.now() }, k = Date.now(), n = 0, seen = null, stops = [], lost;
+  const run = digits(8);                                 // tells this opening of the page from the last one
+  const got = {};
+  const set = on => { if (on !== live) { live = on; up(on); } };
+  const over = e => /grant|revoked|capability/.test(e?.code);        // this person cannot use the room at all
+  let again;
+  const show = patch => {
+    mine = { ...mine, ...patch };
+    if (mine.game?.cut && JSON.stringify(mine).length > 3900) mine.game = { ...mine.game, cut: '' };    // the room carries 4 KB
+    room?.presence({ chess: mine }).catch(e => { if (over(e)) return say('alone'); clearTimeout(again); again = setTimeout(() => off || show({}), 1000); });
+  };
+  function look() {
+    if (off || !room.connected()) return;
+    const all = room.peers().map(p => ({ ...p.presence.chess, tab: p.sameTab, peer: p.peer, at: p.updatedAt })).filter(p => p.code === code).sort((a, b) => b.at - a.at);
+    const them = all.filter(p => !p.tab && !!p.host !== host);
+    if (host) {
+      if (all.some(p => !p.tab && p.host && p.me !== me && p.t > mine.t)) { set(false); say('moved'); return shut(); }    // hosted again elsewhere
+      const g = them.find(p => p.me === mine.seat) || them[0];
+      if (g && g.me !== mine.seat) show({ seat: g.me });
+      const q = Array.isArray(g?.q) ? g.q : [];
+      if (g && !(g.peer in got)) got[g.peer] = Math.max(0, ...q.map(a => +a?.k || 0));    // asked before this page opened: already answered
+      set(!!g);
+      for (const a of q) if (a?.k > got[g.peer]) { got[g.peer] = a.k; hear(a); }
+      return;
+    }
+    const h = them[0];
+    if (h?.seat && h.seat !== me && all.some(p => p.me === h.seat)) return say('full');
+    if (!h || h.seat !== me) return set(false);
+    set(true);
+    if (h.game && h.n !== seen) { seen = h.n; hear(h); }
+  }
+  function shut() {
+    off = true;
+    clearTimeout(lost); clearTimeout(again);
+    stops.forEach(stop => stop());
+    room?.presence({ chess: null }).catch(() => {});
+  }
+  (async () => {
+    room = await Promise.race([claude.use('room'), new Promise(done => setTimeout(done, 20000))]);
+    if (off) return;
+    if (!room) return say('alone');
+    show({});
+    stops = [room.onPeers(look, () => say('alone')), room.onConnection(on => {
+      clearTimeout(lost);
+      if (on) look(); else lost = setTimeout(() => set(false), 3000);
+    })];
+    if (!host) setTimeout(() => live || off || say('nobody'), 5000);
+  })();
+  return {
+    quiet: () => 0,
+    send: d => host ? show({ ...d, n: run + ++n }) : show({ q: [...(mine.q || []).slice(-4), { ...d, k: ++k }] }),
+    shut
+  };
+}
+// Inside Claude: games waiting for a second player, among the people who have this page open.
+async function openGames(list) {
+  const room = await window.claude?.use?.('room');
+  return room?.onPeers(({ peers }) => list(peers.filter(p => !p.sameTab && p.presence.chess?.host && !p.presence.chess.seat && /^\d{5}$/.test(p.presence.chess.code)).map(p => p.presence.chess.code)));
+}
+</script>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const inClaude = () => !!window.claude?.use;
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
+const KEY = 'dice-clock-chess';                          // this tab's game survives a reload; the last game also survives closing the page
+const read = (from, key = KEY) => { try { return JSON.parse(from.getItem(key)); } catch { return null; } };
+const keep = (to, v, key = KEY) => { try { v ? to.setItem(key, JSON.stringify(v)) : to.removeItem(key); } catch {} };
+const tab = () => { try { return sessionStorage; } catch { return null; } }, phone = () => { try { return localStorage; } catch { return null; } };
+
+const SIDE = { w: 'White', b: 'Black' }, PIECE = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
+const PIPS = ['', '4', '26', '246', '0268', '02468', '025368', '0253684', '01235678', '012345678'];
+const TROUBLE = {
+  nobody: 'No game with that code yet. Check the code, and keep the other phone on its waiting screen.',
+  slow: 'Found the game, but the phones have not connected yet. Keep both screens on. If it takes long, put both on the same Wi-Fi.',
+  offline: 'Cannot reach the server that introduces the phones. Check the internet connection. Trying again.',
+  full: 'That game already has two players.',
+  old: 'This browser cannot connect two phones. Try an up-to-date Chrome or Safari.',
+  moved: 'This game is now open in another window.',
+  alone: 'Online play needs you to be signed in to Claude and invited to this page. You can still play on one phone.'
+};
+
+let my = null, G = null, link = null, linked = false;    // this phone's part, the game, the line to the other phone
+let look = -1;                                           // recorded turn being looked at, or -1 for the live game
+let sel = -1, drag = null, promo = '';                   // the move being made
+let hold = '';                                           // guest only: a move sent but not confirmed yet
+let clock = null, toss = 0, timer = 0;                   // the die: what it is counting, and when it was thrown
+let turned = false, last = '', taped = '', trouble = '';
+
+const pack = g => ({ ...g, log: g.log.join(' '), cut: g.cut.join(' ') });
+const unpack = g => { const split = s => s ? s.split(' ') : []; try { return Game.read({ ...g, log: split(g.log), cut: split(g.cut) }); } catch { return null; } };
+
+// ---- What this phone may do now
+const alone = () => my.role === 'local';
+const colour = () => alone() ? '' : (my.role === 'host') === (G.white === 'host') ? 'w' : 'b';
+const turns = () => hold ? [...G.log, G.roll + hold] : G.log;
+const tip = () => Game.positions(turns())[turns().length];
+const ready = () => alone() || linked;
+const mine = () => { const p = tip(); return !p.over && ready() && (alone() || p.t === colour()); };
+const canThrow = () => mine() && !G.roll && !toss && look < 0;
+const canMove = () => mine() && !!G.roll && !hold && look < 0;
+
+// ---- Changing the game. The host and one-phone play decide on the spot; a guest asks the host.
+function want(a) {
+  a = { th: G.th, ...a };
+  if (my.role !== 'guest') return commit(Game.ask(G, alone() ? (/throw|move|miss/.test(a.do) ? tip().t : '') : colour(), a));
+  link.send(a);
+}
+function commit(g) {
+  if (!g) return false;
+  G = g;
+  save();
+  link?.send({ game: pack(G) });
+  changed();
+  return true;
+}
+function save() {
+  const now = { ...my, game: G && pack(G), at: Date.now() };
+  keep(tab(), now);
+  if (G) keep(phone(), now);
+}
+
+function hear(d) {                                       // a message from the other phone
+  if (my.role === 'guest') {
+    const g = unpack(d.game);
+    if (!g) return;
+    G = g; hold = '';
+    if ($('game').hidden) enter();
+    save();
+    return changed();
+  }
+  if (d.do && commit(Game.ask(G, Rules.other(colour()), { do: d.do, m: d.m, to: d.to, th: d.th, n: d.n }))) return;
+  link.send({ game: pack(G) });
+}
+function up(on) {                                        // the other phone came or went
+  linked = on;
+  if (my.role === 'host') {
+    if (on && $('game').hidden) enter();
+    if (on) link.send({ game: pack(G) });
+    else if (G.roll && tip().t !== colour()) commit(Game.ask(G, '', { do: 'void' }));
+  } else hold = '';
+  changed();
+}
+function say(what) {
+  if (what === 'taken') { if (my.role === 'host' && !G.log.length) host(digits(5), { ...G }); return; }   // another phone has this code
+  const old = read(phone());                             // the host's own page, reopened from its join link
+  if (what === 'nobody' && my.role === 'guest' && old?.role === 'host' && old.code === my.code) return resume(old);
+  $(my.role === 'host' ? 'waitsay' : 'joinsay').textContent = TROUBLE[what] || (my.role === 'host' ? '' : `Connecting to game ${my.code}`);
+  trouble = /full|moved|old|alone/.test(what) ? TROUBLE[what] : '';
+  if (trouble) changed();
+}
+
+// ---- Starting, joining and leaving
+// On the web this phone keeps its own game code, so the join link it shares never changes.
+function host(code, game) {
+  if (inClaude()) return begin('host', code || HOME.code || digits(5), game);
+  let own = read(phone(), KEY + '-host');
+  if (!own || (code && own.code !== code)) keep(phone(), own = { code: code || digits(5), me: digits(12) }, KEY + '-host');
+  begin('host', own.code, game, own.me);
+}
+function begin(role, code = '', game = null, me = digits(12)) {
+  link?.shut();
+  my = { role, code, me };                               // `me` lets the same player back in after a reload
+  G = game ? { ...game, roll: 0 } : role === 'guest' ? null : Game.fresh();
+  linked = false; look = sel = -1; hold = promo = last = taped = ''; clock = drag = null; toss = 0; turned = false; trouble = '';
+  save();
+  if (role === 'local') return enter();
+  if (role === 'host') {
+    address('#join-' + code);                            // a copied address now invites the other player
+    if (G.log.length) enter();
+    else {
+      show('wait');
+      meet();
+    }
+  } else {
+    $('digits').value = code;
+    $('joinsay').textContent = `Connecting to game ${code}`;
+    show('joining');
+  }
+  const now = my, still = f => (...x) => { if (my === now) f(...x); };
+  link = (inClaude() ? roomLink : peerLink)({ host: role === 'host', code, me: my.me, hear: still(hear), up: still(up), say: still(say) });
+}
+function address(hash) {
+  if (location.hash === hash) return;
+  try { if (inClaude()) location.hash = hash; else history.replaceState(null, '', hash || location.pathname + location.search); } catch {}
+}
+function enter() {
+  show('game');
+  changed();
+  stayAwake();
+}
+function leave() {
+  link?.shut();
+  link = my = clock = null;
+  clearInterval(timer); timer = toss = 0;
+  keep(tab(), null);
+  address('');
+  lobby();
+}
+function lobby() {
+  const s = read(phone()), g = s?.game && unpack(s.game), n = g ? g.log.length : 0;
+  const fit = g && n && Date.now() - s.at < 864e5;
+  $('resume').hidden = !fit;
+  if (fit) $('resume').innerHTML = `Carry on<small>${s.role === 'local' ? 'Game on this phone' : 'Game ' + String(s.code).replace(/\D/g, '')}, ${n} ${n === 1 ? 'turn' : 'turns'} played</small>`;
+  show('lobby');
+}
+const resume = s => begin(s.role, s.code, s.role === 'guest' ? null : s.game && unpack(s.game), s.me);
+function show(id) {
+  for (const s of document.querySelectorAll('main>section')) s.hidden = s.id !== id;
+}
+async function meet() {                                  // the waiting screen
+  const code = my.code, web = /^http/.test(location.protocol);
+  $('code').textContent = code;
+  $('waitsay').textContent = '';
+  $('how').textContent = inClaude() ? 'Invite them to this page first. Then send the join link, or let them scan it. They need to be signed in to Claude.'
+    : web ? 'Scan this with the other phone, send the link, or enter the code there.'
+    : 'Open this page on the other phone, tap Join a game and enter this code.';
+  $('share').hidden = !web;
+  $('share').textContent = navigator.share && !inClaude() ? 'Share link' : 'Copy join link';
+  $('qr').hidden = true;
+  document.querySelector(`#side [value=${G.white}]`).checked = true;
+  if (!web) return;
+  try {
+    if (!window.qrcode) await load(QRCODE);
+    const q = qrcode(0, 'M');
+    q.addData(joinUrl(code));
+    q.make();
+    $('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true, title: 'Link to join the game' });
+    $('qr').hidden = false;
+  } catch {}
+}
+const joinUrl = code => (inClaude() ? HOME.page : location.href.split('#')[0]) + '#join-' + code;
+let awake;
+async function stayAwake() {
+  if (!inClaude()) try { if (!awake || awake.released) awake = await navigator.wakeLock.request('screen'); } catch {}
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && my && !$('game').hidden) stayAwake(); });
+
+// ---- The die and its clock
+function changed() {
+  if (!G || $('game').hidden) return;
+  const now = turns().join() + '/' + G.th + '/' + G.roll + '/' + G.n;
+  if (now !== last) {
+    sel = -1; promo = '';
+    putDown();
+    if (turns().join() !== last.split('/')[0]) look = -1;    // a new turn: back to the live game
+  }
+  if (G.roll && !hold) {
+    if (clock?.th !== G.th) {
+      const start = toss || Date.now();
+      clock = { th: G.th, land: calm.matches ? Date.now() : Math.max(Date.now(), start + 650), left: -1, sent: false };
+      toss = start;
+    }
+  } else { clock = null; if (!hold || !G.roll) toss = 0; }
+  if ((clock || toss) && !timer) timer = setInterval(tick, 70);
+  const slid = now !== last && last && look < 0 ? slide(last) : null;
+  last = now;
+  draw(slid);
+}
+function throwDie() {
+  if (!canThrow()) return;
+  if (my.role === 'guest') {                             // the host picks the number; start rolling while it travels
+    toss = Date.now();
+    timer ||= setInterval(tick, 70);
+    setTimeout(() => { if (my && toss && !clock) { toss = 0; draw(); } }, 4000);
+  }
+  want({ do: 'throw' });
+  draw();
+}
+function tick() {
+  if (!clock && !toss) { clearInterval(timer); timer = 0; return; }
+  const now = Date.now();
+  if (!clock || now < clock.land) return calm.matches || face(4 + Math.floor(Math.random() * 6));
+  if (toss) { toss = 0; panel(); }
+  const end = clock.land + G.roll * 1000, left = Math.min(G.roll, Math.max(0, Math.ceil((end - now) / 1000)));
+  if (left !== clock.left) { clock.left = left; panel(); }
+  if (now < end || clock.sent) return;
+  if (mine()) {
+    clock.sent = true;
+    if (promo) want({ do: 'move', m: promo + 'q' });     // the pawn got there in time
+    else want({ do: 'miss' });
+  } else if (my.role === 'host' && now > end + 3500 && link.quiet() < 3000) {   // nothing heard from the guest's own clock
+    clock.sent = true;
+    commit(Game.ask(G, tip().t, { do: 'miss', th: G.th }));
+  }
+}
+const face = n => [...$('die').children].forEach((pip, i) => pip.classList.toggle('on', PIPS[n].includes(i)));
+
+// ---- The words beside the die
+function words() {
+  const p = tip(), them = SIDE[p.t], yours = mine(), local = alone();
+  if (!ready()) return trouble ? { t: 'Not connected', s: trouble }
+    : my.role === 'host' ? { t: 'Waiting for the other phone', s: `The game is saved. They can join again with code ${my.code}.` }
+    : { t: 'Reconnecting', s: 'The game is saved on the host phone and carries on when it answers.' };
+  if (look >= 0) {
+    const all = [...turns(), ...G.cut], q = Game.positions(all)[look];
+    return { side: q.t, t: look ? `Turn ${look} of ${all.length}` : 'The start', s: (look ? `${SIDE[Game.positions(all)[look - 1].t]} threw a ${all[look - 1][0]}${q.missed && q.from < 0 ? ' and ran out of time' : ''}. ` : '') + (q.over ? ending(q)[0] : `${SIDE[q.t]} is next.`), acts: ['Play from here', 'Back to now'] };
+  }
+  if (p.over) return { side: p.win || p.t, king: p.win, t: ending(p)[0], s: 'Take back a few moves to try another line.', acts: ['New game'] };
+  if (G.roll && !toss && clock) {
+    const n = Math.max(0, clock.left < 0 ? G.roll : clock.left);
+    return { side: p.t, big: true, hurry: n < 4, face: n, t: `${n} ${n === 1 ? 'second' : 'seconds'}`,
+      s: p.check ? (yours ? 'You are in check. Get out in time or it is mate.' : `${them} is in check.`) : local ? `${them}, make your move` : yours ? 'Make your move' : `${them} is moving` };
+  }
+  if (toss) return { side: p.t, toss: true, t: 'Throwing', s: local || !yours ? `${them} gets the seconds it shows` : 'You get the seconds it shows' };
+  const [, who, sign, n] = G.note.match(/^([wb]?)([+-])(\d+)$/) || [];
+  const did = n ? `${who ? who === colour() ? 'You' : SIDE[who] : 'You'} ${sign === '-' ? 'took back' : 'put back'} ${n} ${n === '1' ? 'move' : 'moves'}.`
+    : p.missed ? `${p.missed === colour() ? 'You' : SIDE[p.missed]} ran out of time and missed a turn.` : '';
+  const chk = p.check ? `${!local && yours ? 'You are' : them + ' is'} in check.` : '';
+  return { side: p.t, mine: yours, face: 9, t: !local && yours ? 'Your throw' : `${them}'s throw`,
+    s: [did, chk, yours ? 'Tap to throw the die.' : did || chk ? '' : 'Waiting for them to throw.'].filter(Boolean).join(' ') };
+}
+function ending(p) {
+  const won = !alone() && p.win === colour() ? 'You win.' : `${SIDE[p.win]} wins.`;
+  return { mate: ['Checkmate. ' + won], time: ['Out of time. ' + won], stale: ['Stalemate. A draw.'], bare: ['A draw. Too few pieces to mate.'],
+    three: ['A draw. Same position three times.'], fifty: ['A draw. 50 moves with no capture or pawn move.'] }[p.over];
+}
+function panel() {
+  const w = words();
+  $('panel').className = `${w.side || 'b'}${w.mine ? ' mine' : ''}${w.toss ? ' toss' : ''}${w.hurry ? ' hurry' : ''}`;
+  $('game').classList.toggle('over', !!tip().over && look < 0);
+  $('throw').disabled = !w.mine;
+  $('die').style.display = w.acts || !ready() ? 'none' : '';
+  $('king').toggleAttribute('hidden', !w.king);
+  if (w.face !== undefined) face(w.face);
+  $('title').textContent = w.t;
+  $('title').className = w.big ? 'big' : '';
+  $('sub').textContent = w.s;
+  $('acts').hidden = !w.acts;
+  $('act1').textContent = w.acts?.[0] || '';
+  $('act2').textContent = w.acts?.[1] || '';
+  $('act2').hidden = !w.acts?.[1];
+  if (!w.toss && (!w.big || clock.left === G.roll)) { const said = `${w.t} ${w.s}`; if ($('live').textContent !== said) $('live').textContent = said; }
+}
+
+// ---- The board
+const board = $('board'), cells = Array.from({ length: 64 }, (_, i) => {
+  const c = document.createElement('button');
+  c.className = 'sq' + ((i + (i >> 3)) % 2 ? ' d' : '');
+  c.tabIndex = i === 60 ? 0 : -1;
+  c.innerHTML = (i % 8 ? '' : '<i class="r"></i>') + (i < 56 ? '' : '<i class="f"></i>');
+  return c;
+});
+board.prepend(...cells);
+const under = () => alone() ? turned : (colour() === 'b') !== turned;    // is Black at the bottom?
+const sqOf = i => under() ? 63 - i : i;
+const art = (p, extra = '') => `<svg class="pc ${Rules.side(p)}"${extra}><use href="#${p.toLowerCase()}"/></svg>`;
+const goals = (p, f) => new Set(p.moves.filter(m => m.startsWith(Rules.name(f))).map(m => Rules.square(m.slice(2))));
+
+function draw(slid) {
+  if (!G) return;
+  const all = [...turns(), ...G.cut], line = Game.positions(all), p = line[look < 0 ? turns().length : look];
+  const to = sel >= 0 && canMove() ? goals(p, sel) : new Set();
+  cells.forEach((c, i) => {
+    const sq = sqOf(i), pc = p.b[sq];
+    if (c.dataset.p !== pc) {
+      c.querySelector('svg')?.remove();
+      if (pc) c.insertAdjacentHTML('beforeend', art(pc));
+      c.dataset.p = pc;
+    }
+    const set = { sel: sq === sel, last: sq === p.from || sq === p.to, dot: to.has(sq) && !pc, hit: to.has(sq) && !!pc, chk: p.check && pc === (p.t === 'w' ? 'K' : 'k') };
+    for (const k in set) c.classList.toggle(k, !!set[k]);
+    c.setAttribute('aria-label', Rules.name(sq) + (pc ? ` ${SIDE[Rules.side(pc)]} ${PIECE[pc.toLowerCase()]}` : ''));
+    const r = c.querySelector('.r'), f = c.querySelector('.f');
+    if (r) r.textContent = Rules.name(sq)[1];
+    if (f) f.textContent = Rules.name(sq)[0];
+  });
+  if (slid) {
+    const a = cells.findIndex((_, i) => sqOf(i) === slid.from), b = cells.findIndex((_, i) => sqOf(i) === slid.to);
+    const dx = a % 8 - b % 8, dy = (a >> 3) - (b >> 3);
+    if (!calm.matches) cells[b].querySelector('svg')?.animate([{ transform: `translate(${dx * 100}%,${dy * 100}%)` }, { transform: 'none' }], { duration: 170, easing: 'ease-out' });
+  }
+  $('promo').hidden = !promo;
+  if (promo) $('promo').innerHTML = [...'qrbn'].map(k => `<button data-p="${k}" aria-label="${PIECE[k]}">${art(p.t === 'w' ? k.toUpperCase() : k)}</button>`).join('');
+  $('who').textContent = alone() ? 'One phone, two players' : `You are ${SIDE[colour()]}. Game ${my.code}`;
+  $('lamp').hidden = alone();
+  $('lamp').className = linked ? 'on' : '';
+  const n = turns().length;
+  for (const b of $('back').querySelectorAll('button')) b.disabled = !ready() || +b.dataset.n > n;
+  tape(line, all, n);
+  panel();
+}
+let dropped = false;                                     // a dragged piece is already where it lands
+function slide(was) {                                    // did exactly one move get added to what was on screen?
+  const n = turns().length, p = tip(), before = turns().slice(0, n - 1).join();
+  if (dropped) { dropped = false; return null; }
+  return n && p.from >= 0 && was.split('/')[0] === before ? p : null;
+}
+
+// ---- The recording
+function tape(line, all, n) {
+  const at = look < 0 ? n : look, now = all.join() + '/' + n + '/' + at;
+  if (now === taped) return;
+  taped = now;
+  const chip = (k, side, inner, cls = '') => `<button data-k="${k}" class="${side} ${cls}${k > n ? ' gone' : ''}${k === at ? ' at' : ''}"${k === at ? ' aria-current="true"' : ''}>${inner}</button>`;
+  $('tape').innerHTML = chip(0, 'w', 'Start', 'word') + all.map((_, i) => {
+    const p = line[i + 1], who = line[i].t;
+    if (p.from < 0) return chip(i + 1, who, 'missed', 'word');
+    const king = p.piece.toLowerCase() === 'k' && Math.abs(p.to - p.from) === 2;
+    const text = king ? (p.to > p.from ? 'O-O' : 'O-O-O') : (p.took ? '×' : '') + Rules.name(p.to) + (p.promo ? '=' + p.promo.toUpperCase() : '');
+    return chip(i + 1, who, art(p.piece) + text + (p.over === 'mate' ? '#' : p.check ? '+' : ''));
+  }).join('');
+  const el = $('tape').children[at];
+  $('tape').scrollTo({ left: el.offsetLeft - $('tape').offsetLeft - $('tape').clientWidth + el.offsetWidth + (k => k ? 70 : 12)(at < all.length), top: el.offsetTop - $('tape').offsetTop - 60 });
+}
+
+// ---- Fingers, mouse and keys
+function go(f, t) {
+  const from = Rules.name(f) + Rules.name(t), found = tip().moves.filter(m => m.startsWith(from));
+  sel = -1; drag = null;
+  if (found.length > 1) { promo = from; return draw(); }
+  send(found[0]);
+}
+function send(m) {
+  promo = '';
+  if (my.role === 'guest') { want({ do: 'move', m }); hold = m; changed(); }
+  else want({ do: 'move', m });
+}
+function nudge() {
+  if (!calm.matches) $('panel').animate([{ transform: 'none' }, { transform: 'translateX(-7px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], 240);
+}
+const own = sq => { const p = tip(); return Rules.side(p.b[sq]) === p.t; };
+const hitAt = e => {
+  const r = board.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * 8), y = Math.floor((e.clientY - r.top) / r.height * 8);
+  return x < 0 || y < 0 || x > 7 || y > 7 ? -1 : sqOf(y * 8 + x);
+};
+board.addEventListener('pointerdown', e => {
+  if (e.button || !e.isPrimary || e.target.closest('#promo')) return;
+  if (promo) { promo = ''; return draw(); }
+  if (!canMove()) { if (canThrow()) nudge(); return; }
+  const sq = hitAt(e);
+  if (sel >= 0 && sq !== sel && goals(tip(), sel).has(sq)) return go(sel, sq);
+  if (!own(sq)) { sel = -1; return draw(); }
+  drag = { sq, x: e.clientX, y: e.clientY, again: sel === sq, moved: false, cell: cells.find((_, i) => sqOf(i) === sq) };
+  sel = sq;
+  try { board.setPointerCapture(e.pointerId); } catch {}
+  draw();
+});
+board.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y, pc = drag.cell.querySelector('svg');
+  if (!drag.moved && Math.hypot(dx, dy) < 7) return;
+  drag.moved = true;
+  pc.classList.add('lift');
+  pc.style.transform = `translate(${dx}px,${dy - (e.pointerType === 'touch' ? 26 : 0)}px) scale(1.25)`;
+  const sq = hitAt(e);
+  aim(goals(tip(), drag.sq).has(sq) ? sq : -1);
+});
+const aim = sq => cells.forEach((c, i) => c.classList.toggle('aim', sq >= 0 && sqOf(i) === sq));
+function putDown() {
+  if (drag?.moved) aim(-1);
+  const pc = drag?.cell.querySelector('svg');
+  if (pc) { pc.classList.remove('lift'); pc.style.transform = ''; }
+  drag = null;
+}
+function drop(e, land) {
+  if (!drag) return;
+  const d = drag;
+  putDown();
+  if (!d.moved) { if (d.again) { sel = -1; draw(); } return; }
+  const sq = land ? hitAt(e) : -1;
+  if (sq >= 0 && canMove() && goals(tip(), d.sq).has(sq)) { dropped = true; go(d.sq, sq); if (promo) dropped = false; }
+  else draw();
+}
+board.addEventListener('pointerup', e => drop(e, true));
+board.addEventListener('pointercancel', e => drop(e, false));
+board.addEventListener('click', e => {
+  const pick = e.target.closest('[data-p]');
+  if (promo && pick?.closest('#promo')) return send(promo + pick.dataset.p);
+  if (e.detail) return;                                  // a tap or mouse press was handled above; this is the keyboard
+  const i = cells.indexOf(e.target.closest('.sq'));
+  if (i < 0) return;
+  const sq = sqOf(i);
+  if (!canMove()) { if (canThrow()) nudge(); return; }
+  if (sel >= 0 && goals(tip(), sel).has(sq)) return go(sel, sq);
+  sel = own(sq) && sq !== sel ? sq : -1;
+  draw();
+});
+board.addEventListener('keydown', e => {
+  const i = cells.indexOf(document.activeElement), step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -8, ArrowDown: 8 }[e.key];
+  if (i < 0 || !step) return;
+  const j = i + step;
+  e.preventDefault();
+  if (j < 0 || j > 63 || (Math.abs(step) === 1 && j >> 3 !== i >> 3)) return;
+  cells[i].tabIndex = -1; cells[j].tabIndex = 0; cells[j].focus();
+});
+
+$('throw').onclick = throwDie;
+$('flip').onclick = () => { turned = !turned; sel = -1; draw(); };
+$('back').onclick = e => {
+  const n = +e.target.closest('button')?.dataset.n;
+  if (n) { look = -1; want({ do: 'go', to: turns().length - n }); }
+};
+$('tape').onclick = e => {
+  const b = e.target.closest('button');
+  if (!b || !ready() || (canMove() && clock)) return;    // your seconds are running: no browsing now
+  const k = +b.dataset.k;
+  look = k === turns().length ? -1 : k;
+  sel = -1;
+  draw();
+};
+$('act1').onclick = () => {
+  if (look >= 0) { const to = look; look = -1; want({ do: 'go', to }); draw(); }
+  else want({ do: 'new', n: G.n });
+};
+$('act2').onclick = () => { look = -1; draw(); };
+
+$('host').onclick = async () => {
+  if (!inClaude()) return host();
+  const room = await Promise.race([claude.use('room'), new Promise(done => setTimeout(done, 4000))]);
+  const busy = room?.peers().some(p => !p.sameTab && p.presence.chess?.host && p.presence.chess.code === HOME.code);
+  busy ? begin('guest', HOME.code) : host();             // someone is hosting already: join them
+};
+$('local').onclick = () => begin('local');
+$('resume').onclick = () => { const s = read(phone()); if (s) resume(s); };
+let stopList;
+$('join').onclick = async () => {
+  $('digits').value = $('joinsay').textContent = '';
+  $('open').replaceChildren();
+  show('joining');
+  $('digits').focus();
+  stopList?.();
+  stopList = await openGames(codes => {
+    if (my) return;
+    $('open').replaceChildren(...codes.map(c => { const b = document.createElement('button'); b.className = 'go'; b.textContent = `Join game ${c}`; b.onclick = () => begin('guest', c); return b; }));
+  });
+};
+$('digits').oninput = e => {
+  const v = e.target.value = e.target.value.replace(/\D/g, '').slice(0, 5);
+  if (v.length === 5) { e.target.blur(); $('open').replaceChildren(); begin('guest', v); }
+  else if (my) { link?.shut(); link = my = null; $('joinsay').textContent = ''; }
+};
+$('side').onchange = e => { G = { ...G, white: e.target.value }; save(); };
+$('share').onclick = async () => {
+  const url = joinUrl(my.code);
+  try {
+    if (navigator.share && !inClaude()) await navigator.share({ title: 'Dice clock chess', text: 'Join my game of dice clock chess', url });
+    else { await navigator.clipboard.writeText(url); $('share').textContent = 'Link copied'; }
+  } catch (e) { if (e.name !== 'AbortError') $('waitsay').textContent = url; }
+};
+for (const b of document.querySelectorAll('.leave')) b.onclick = leave;
+
+// ---- First screen: a host or join link, the game this tab was in, or the start
+const asked = () => location.hash.match(/^#(host|join)-(\d{5})$/) || [];
+const start = (part, code) => part === 'host' ? host(code) : begin('guest', code);
+function boot(d) {
+  const [, part, code] = asked(), here = d?.role ? d : read(tab()), old = read(phone());
+  if (here && (!code || (here.code === code && (part === 'join' || here.role === 'host')))) resume(here);
+  else if (code) old?.code === code && old.role === (part === 'host' ? 'host' : 'guest') ? resume(old) : start(part, code);
+  else lobby();
+  if (inClaude()) claude.use('room');                    // get the room ready before anyone taps
+}
+addEventListener('hashchange', () => {
+  const [, part, code] = asked();
+  if (code && (code !== my?.code || (part === 'host' && my.role !== 'host'))) start(part, code);
+});
+window.claude?.hot?.snapshot?.(() => my ? { ...my, game: G && pack(G) } : {});
+if (window.claude?.hot?.ready) window.claude.hot.ready(boot); else boot(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
