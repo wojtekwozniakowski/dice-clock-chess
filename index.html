@@ -398,13 +398,15 @@ const Game = (() => {
 /* The connection between the two phones.
    The host phone keeps the game and sends all of it after every change. The guest phone only sends requests ("throw", "move e2e4").
    Two ways to connect, with the same shape: link(options) returns { send, quiet, shut } and calls hear(message), up(true or false), say(problem).
-   - peerLink: straight from phone to phone with WebRTC. Used wherever this page is hosted.
-   - roomLink: inside Claude, where WebRTC is not allowed, through the page's shared room. */
+   - webLink: used wherever this page is hosted. It tries a direct line first (WebRTC). Where a network does not allow that, the same
+     messages take a backup road through a free public relay.
+   - roomLink: used inside Claude, through the page's shared room. */
 
-// The phones are introduced by the free PeerJS server; after that the game goes straight from one to the other.
+// The phones are introduced by the free PeerJS server.
 // To use your own server: { host: 'peer.example.com', port: 443, path: '/', secure: true }
-// For mobile networks that block direct lines, add your TURN server: config: { iceServers: [{ urls: 'turn:...', username: '...', credential: '...' }] }
 const MEET = window.MEET || {};
+// The backup road: public MQTT relays, tried in this order. Only the game goes through them. To use your own, put its wss:// address here.
+const RELAYS = window.RELAYS || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://mqtt.eclipseprojects.io/mqtt'];
 const PEERJS = ['https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', 'https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js'];
 const QRCODE = ['https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js', 'https://unpkg.com/qrcode-generator@2.0.4/dist/qrcode.js'];
 
@@ -424,63 +426,179 @@ async function load(list) {
   throw Error('offline');
 }
 
-function peerLink({ host, code, me, hear, up, say }) {
-  const id = 'dice-clock-chess-' + code;
-  let peer, conn = null, seat = '', heard = 0, live = false, off = false, opening = false, fails = 0, timer;
+// A small MQTT client: listens on one topic, sends to any. It keeps itself connected until shut() is called.
+function relay(url, topic, ready, hear) {
+  const words = new TextEncoder(), text = t => { const b = words.encode(t); return [b.length >> 8, b.length & 255, ...b]; };
+  let ws = null, open = false, off = false, inbox = new Uint8Array(), wait = 3000, again, silent;
+  function put(kind, body = []) {                          // one packet: what it is, how long it is, what is in it
+    const size = [];
+    let n = body.length;
+    do { size.push(n % 128 | (n > 127 ? 128 : 0)); n >>= 7; } while (n);
+    if (ws?.readyState === 1) ws.send(new Uint8Array([kind, ...size, ...body]));
+  }
+  function connect() {
+    if (off) return;
+    clearTimeout(again); clearTimeout(silent);
+    const now = ws = new WebSocket(url, 'mqtt');
+    open = false; inbox = new Uint8Array();
+    ws.binaryType = 'arraybuffer';
+    ws.onopen = () => put(0x10, [...text('MQTT'), 4, 2, 0, 60, ...text('dcc' + digits(14))]);
+    ws.onmessage = e => { if (now === ws) take(new Uint8Array(e.data)); };
+    ws.onclose = () => {
+      if (now !== ws || off) return;
+      open = false;
+      again = setTimeout(connect, wait);
+      wait = Math.min(wait * 2, 60000);
+    };
+  }
+  function take(more) {
+    clearTimeout(silent);
+    inbox = new Uint8Array([...inbox, ...more]);
+    for (;;) {
+      let n = 0, at = 1, shift = 0, b;
+      do { b = inbox[at++]; if (b === undefined) return; n |= (b & 127) << shift; shift += 7; } while (b > 127);
+      if (inbox.length < at + n) return;
+      const kind = inbox[0] >> 4, body = inbox.slice(at, at + n);
+      inbox = inbox.slice(at + n);
+      if (kind === 2 && !body[1]) put(0x82, [0, 1, ...text(topic), 0]);          // let in: ask for our messages
+      if (kind === 9) { open = true; wait = 3000; ready(); }                     // now we get them
+      if (kind === 3) {
+        let d;
+        try { d = JSON.parse(new TextDecoder().decode(body.slice(2 + (body[0] << 8 | body[1])))); } catch { continue; }
+        if (d && typeof d === 'object') hear(d);
+      }
+    }
+  }
+  function check() {                                       // still there? If nothing comes back, connect again
+    if (off) return;
+    if (!ws || ws.readyState > 1) return connect();
+    if (!open) return;
+    put(0xC0);
+    clearTimeout(silent);
+    silent = setTimeout(() => { const old = ws; connect(); old.close(); }, 5000);
+  }
+  const beat = setInterval(check, 25000);
+  connect();
+  return {
+    isOpen: () => open, check,
+    send: (to, d) => put(0x30, [...text(to), ...words.encode(JSON.stringify(d))]),
+    shut() { off = true; clearInterval(beat); clearTimeout(again); clearTimeout(silent); ws?.close(); }
+  };
+}
+
+function webLink({ host, code, me, road = 0, took, hear, up, say }) {
+  const id = 'dice-clock-chess-' + code, topic = 'dice-clock-chess/' + code + '/', mine = digits(12);
+  let peer, conn = null, seat = '', heard = 0, live = false, off = false, opening = false, timer;
+  let worked = false, absent = false, fails = 0, waits = 0; // guest: road 0 is the direct line, the others are the relays
+  // A relay can lose a message while it reconnects. So the guest numbers its requests and repeats the last one until the host has it,
+  // and says in every ping which game it has seen, so the host can send a newer one again.
+  let k = Date.now(), asked = null, got = 0, latest = null, n = 0, seen = 0;
   const set = on => { if (on !== live) { live = on; up(on); } };
   const later = ms => { clearTimeout(timer); timer = setTimeout(step, ms); };
 
   // Works out what is missing and does it: a place at the meeting point, then a line to the host.
   function step() {
     if (off) return;
-    if (!peer || peer.destroyed) return open();
-    if (peer.disconnected) { peer.reconnect(); return later(4000); }
-    if (!host && !conn && peer.open) dial();
+    if (host || !road) {
+      if (!peer || peer.destroyed) open();
+      else if (peer.disconnected) { peer.reconnect(); if (host) later(4000); }
+    }
+    if (host || conn) return;
+    if (road || peer?.open) { waits = 0; return dial(); }
+    if (++waits > 7) { waits = 0; return miss(); }         // the meeting point does not answer
+    later(1000);
   }
   async function open() {
     if (opening) return;
     opening = true;
     const ok = window.Peer || await load(PEERJS).then(() => true, () => false);
     opening = false;
-    if (off) return;
-    if (!ok) { say('offline'); return later(4000); }
-    peer = new Peer(host ? id : id + '-' + digits(10), { token: me, ...MEET });
+    if (off || (peer && !peer.destroyed)) return;
+    if (!ok) { trouble(); if (host) later(4000); return; }
+    peer = new Peer(host ? id : id + '-' + mine, { token: me, ...MEET });
     peer.on('open', () => { say('ok'); later(0); });
-    peer.on('disconnected', () => later(1000));
+    peer.on('disconnected', () => { if (host || !road) later(1000); });
     peer.on('connection', c => {
       if (!host) return c.close();
       c.on('data', d => fromGuest(c, d));
-      c.on('close', () => { if (c === conn) { conn = null; set(false); } });
+      c.on('close', () => gone(c));
     });
     peer.on('error', e => {
-      if (e.type === 'browser-incompatible') return say('old');
       if (e.type === 'unavailable-id') say('taken');
-      else if (e.type === 'peer-unavailable') { conn = null; say('nobody'); }
-      else if (!live) say('offline');
-      later(2000);
+      else if (e.type === 'peer-unavailable') {            // nobody is hosting this code, as far as the meeting point knows
+        absent = true;
+        if (!live) say('nobody');
+        if (!road && conn && !live) miss();
+        return;
+      }
+      else if (e.type === 'browser-incompatible') { if (!host && !road) miss(); return; }
+      else trouble();
+      if (host || !road) later(2000);
     });
   }
+  const trouble = () => { if (!live && !road && !relays.some(r => r.isOpen())) say('offline'); };
+
+  // ---- Guest: one line to the host, over whichever road gets there
   function dial() {
-    const c = conn = peer.connect(id, { reliable: true, serialization: 'json' });
-    const slow = setTimeout(() => { if (c === conn) { say('slow'); hangUp(); if (++fails % 2 === 0) peer.disconnect(); } }, 12000);
-    c.on('open', () => { clearTimeout(slow); fails = 0; heard = Date.now(); c.send({ hi: me }); });
+    const direct = !road, c = conn = direct ? peer.connect(id, { reliable: true, serialization: 'json' }) : relayLine(RELAYS[road - 1]);
+    if (direct) absent = false;
+    const slow = setTimeout(() => {
+      if (c !== conn) return;
+      if (direct) setTimeout(() => off || live || absent || say('slow'), 1000);
+      miss();
+    }, direct ? 5000 : 6000);
+    const ended = () => { clearTimeout(slow); if (c === conn) live ? hangUp() : miss(); };
+    c.on('open', () => c.send({ hi: me }));
     c.on('data', d => {
       if (c !== conn || !d || typeof d !== 'object') return;
-      heard = Date.now();
+      clearTimeout(slow);
+      heard = Date.now(); fails = 0;
+      if (d.who) return c.send({ hi: me });                // the host page was opened again: introduce ourselves
+      if (!worked) { worked = true; took(road); }
       if (d.full || d.moved) { say(d.full ? 'full' : 'moved'); set(false); return shut(); }
       set(true);
-      if (!d.ping) hear(d);
+      if (d.ping) return;
+      seen = d.n;
+      if (asked && d.done >= asked.k) asked = null;
+      hear(d);
     });
-    c.on('close', () => { clearTimeout(slow); if (c === conn) hangUp(); });
-    c.on('error', () => { if (c === conn) hangUp(); });
+    c.on('close', ended);
+    c.on('error', ended);
+  }
+  function relayLine(url) {                                // looks like a direct line, goes through a relay
+    const on = {}, c = {
+      open: false, on(what, then) { on[what] = then; },
+      send: d => r.send(topic + 'host', { from: mine, d }),
+      close() { if (c.open) r.send(topic + 'host', { from: mine, bye: 1 }); c.open = false; r.shut(); },
+      check: () => r.check()
+    };
+    const r = relay(url, topic + mine, () => { c.open = true; on.open(); }, m => m.bye ? on.close() : on.data(m.d));
+    return c;
   }
   function hangUp() {
     const c = conn;
     conn = null;
     c?.close();
     set(false);
-    later(800);
+    later(400);
   }
+  function miss() {                                        // a road that has worked gets a second try, any other makes way for the next
+    if (!worked || ++fails > 1) { road = (road + 1) % (RELAYS.length + 1); worked = false; fails = 0; }
+    hangUp();
+  }
+
+  // ---- Host: listens on every road and keeps one seat for the guest
+  const lines = new Map();
+  const relays = host ? RELAYS.map((url, i) => {
+    const r = relay(url, topic + 'host', () => {}, m => {
+      if (!/^\d{12}$/.test(m.from)) return;
+      const key = i + m.from, to = topic + m.from;
+      if (m.bye) { gone(lines.get(key)); lines.delete(key); return; }
+      if (!lines.has(key)) lines.set(key, { open: true, send: d => r.send(to, { d }), close() { lines.delete(key); r.send(to, { bye: 1 }); } });
+      fromGuest(lines.get(key), m.d);
+    });
+    return r;
+  }) : [];
   function fromGuest(c, d) {
     if (!d || typeof d !== 'object') return;
     if (d.hi) {
@@ -489,28 +607,42 @@ function peerLink({ host, code, me, hear, up, say }) {
       conn = c; seat = d.hi;
       if (old && old !== c) { old.send({ moved: 1 }); setTimeout(() => old.close(), 1000); }
     }
-    if (c !== conn) return;
+    if (c !== conn) { if (!conn && d.ping) c.send({ who: 1 }); return; }
     heard = Date.now();
     set(true);
-    if (!d.ping) hear(d);
+    if (d.ping) { if (latest && d.n !== n) tell(); return; }
+    if (d.k) { if (d.k <= got) return tell(); got = d.k; }   // seen before: just answer again
+    hear(d);
   }
+  const tell = () => conn?.send({ ...latest, n, done: got });
+  const gone = c => { if (c && c === conn) { conn = null; set(false); } };
+
+  // ---- Both: notice when the other phone goes quiet, and pick up again after sleep or a change of network
   const beat = setInterval(() => {
-    if (conn?.open) conn.send({ ping: 1 });
-    if (conn?.open && Date.now() - heard > 7000) host ? set(false) : hangUp();
+    if (conn?.open) conn.send(host ? { ping: 1 } : !live ? { hi: me } : asked || { ping: 1, n: seen });
+    if (live && Date.now() - heard > 7000) host ? set(false) : hangUp();
   }, 2000);
-  const wake = () => { if (!document.hidden) { heard = Math.max(heard, Date.now() - 4000); later(100); } };
+  const recheck = () => { relays.forEach(r => r.check()); conn?.check?.(); };
+  const wake = () => { if (!document.hidden) { heard = Math.max(heard, Date.now() - 4000); recheck(); later(100); } };
+  const moved = () => { if (peer?.open) peer.disconnect(); recheck(); };         // a new network: register again, a working line stays
   document.addEventListener('visibilitychange', wake);
-  const rejoin = () => { if (peer?.open) peer.disconnect(); };       // new network: register again, the line to the other phone stays
-  addEventListener('online', rejoin);
+  addEventListener('online', moved);
   function shut() {
     off = true;
     clearTimeout(timer); clearInterval(beat);
     document.removeEventListener('visibilitychange', wake);
-    removeEventListener('online', rejoin);
+    removeEventListener('online', moved);
+    if (conn && !host) conn.close();
+    conn = null;
+    relays.forEach(r => r.shut());
     peer?.destroy();
   }
   step();
-  return { send: d => { if (conn?.open) conn.send(d); }, quiet: () => Date.now() - heard, shut };
+  function send(d) {
+    if (host) { latest = d; n++; if (conn?.open) tell(); }
+    else { asked = { ...d, k: ++k }; if (conn?.open) conn.send(asked); }
+  }
+  return { send, quiet: () => Date.now() - heard, shut };
 }
 
 function roomLink({ host, code, me, hear, up, say }) {
@@ -589,10 +721,9 @@ const SIDE = { w: 'White', b: 'Black' }, PIECE = { p: 'pawn', n: 'knight', b: 'b
 const PIPS = ['', '4', '26', '246', '0268', '02468', '025368', '0253684', '01235678', '012345678'];
 const TROUBLE = {
   nobody: 'No game with that code yet. Check the code, and keep the other phone on its waiting screen.',
-  slow: 'Found the game, but the phones have not connected yet. Keep both screens on. If it takes long, put both on the same Wi-Fi.',
-  offline: 'Cannot reach the server that introduces the phones. Check the internet connection. Trying again.',
+  slow: 'Found the game. This network blocks the direct line, so it is taking the backup route.',
+  offline: 'Cannot reach the other phone. Check the internet connection. Trying again.',
   full: 'That game already has two players.',
-  old: 'This browser cannot connect two phones. Try an up-to-date Chrome or Safari.',
   moved: 'This game is now open in another window.',
   alone: 'Online play needs you to be signed in to Claude and invited to this page. You can still play on one phone.'
 };
@@ -663,7 +794,7 @@ function say(what) {
   const old = read(phone());                             // the host's own page, reopened from its join link
   if (what === 'nobody' && my.role === 'guest' && old?.role === 'host' && old.code === my.code) return resume(old);
   $(my.role === 'host' ? 'waitsay' : 'joinsay').textContent = TROUBLE[what] || (my.role === 'host' ? '' : `Connecting to game ${my.code}`);
-  trouble = /full|moved|old|alone/.test(what) ? TROUBLE[what] : '';
+  trouble = /full|moved|alone/.test(what) ? TROUBLE[what] : '';
   if (trouble) changed();
 }
 
@@ -675,9 +806,9 @@ function host(code, game) {
   if (!own || (code && own.code !== code)) keep(phone(), own = { code: code || digits(5), me: digits(12) }, KEY + '-host');
   begin('host', own.code, game, own.me);
 }
-function begin(role, code = '', game = null, me = digits(12)) {
+function begin(role, code = '', game = null, me = digits(12), road = 0) {
   link?.shut();
-  my = { role, code, me };                               // `me` lets the same player back in after a reload
+  my = { role, code, me, road };                         // `me` lets the same player back in after a reload, `road` is how they got through
   G = game ? { ...game, roll: 0 } : role === 'guest' ? null : Game.fresh();
   linked = false; look = sel = -1; hold = promo = last = taped = ''; clock = drag = null; toss = 0; turned = false; trouble = '';
   save();
@@ -695,7 +826,7 @@ function begin(role, code = '', game = null, me = digits(12)) {
     show('joining');
   }
   const now = my, still = f => (...x) => { if (my === now) f(...x); };
-  link = (inClaude() ? roomLink : peerLink)({ host: role === 'host', code, me: my.me, hear: still(hear), up: still(up), say: still(say) });
+  link = (inClaude() ? roomLink : webLink)({ host: role === 'host', code, me: my.me, road: my.road, took: still(r => { my.road = r; save(); }), hear: still(hear), up: still(up), say: still(say) });
 }
 function address(hash) {
   if (location.hash === hash) return;
@@ -721,7 +852,7 @@ function lobby() {
   if (fit) $('resume').innerHTML = `Carry on<small>${s.role === 'local' ? 'Game on this phone' : 'Game ' + String(s.code).replace(/\D/g, '')}, ${n} ${n === 1 ? 'turn' : 'turns'} played</small>`;
   show('lobby');
 }
-const resume = s => begin(s.role, s.code, s.role === 'guest' ? null : s.game && unpack(s.game), s.me);
+const resume = s => begin(s.role, s.code, s.role === 'guest' ? null : s.game && unpack(s.game), s.me, s.road);
 function show(id) {
   for (const s of document.querySelectorAll('main>section')) s.hidden = s.id !== id;
 }
