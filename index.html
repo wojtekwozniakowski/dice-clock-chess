@@ -408,8 +408,10 @@ const MEET = window.MEET || {};
 // The backup road: public MQTT relays, tried in this order. Only the game goes through them. To use your own, put its address here,
 // as wss://host/mqtt or wss://user:password@host/mqtt. The first one uses the normal web port and the open login its makers publish.
 const RELAYS = window.RELAYS || ['wss://public:public@public.cloud.shiftr.io/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
-const PEERJS = ['https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', 'https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js'];
-const QRCODE = ['https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js', 'https://unpkg.com/qrcode-generator@2.0.4/dist/qrcode.js'];
+// Two libraries, kept next to this page: unchanged copies of the official releases peerjs 1.5.5 and qrcode-generator 2.0.4.
+// The page runs no code from any other address.
+const PEERJS = ['lib/peerjs-1.5.5.min.js'];
+const QRCODE = ['lib/qrcode-2.0.4.js'];
 
 // Only for the copy that lives inside Claude: its address and its one game code. Not used on the web.
 const HOME = { page: '', code: '' };
@@ -559,7 +561,8 @@ function webLink({ host, code, me, road = 0, took, hear, up, say }) {
       heard = Date.now(); fails = 0;
       if (d.who) return c.send({ hi: me });                // the host page was opened again: introduce ourselves
       if (!worked) { worked = true; took(road); }
-      if (d.full || d.moved) { say(d.full ? 'full' : 'moved'); set(false); return shut(); }
+      if (d.moved) { say('moved'); set(false); return shut(); }
+      if (d.full) { say('full'); set(false); conn = null; c.close(); return later(3000); }   // the seat may come free: ask again
       set(true);
       if (d.ping) return;
       seen = d.n;
@@ -608,6 +611,7 @@ function webLink({ host, code, me, road = 0, took, hear, up, say }) {
     if (d.hi) {
       if (live && c !== conn && d.hi !== seat) { c.send({ full: 1 }); return setTimeout(() => c.close(), 1000); }
       const old = conn;
+      if (d.hi !== seat) got = 0;                          // a new player numbers their requests from the start
       conn = c; seat = d.hi;
       if (old && old !== c) { old.send({ moved: 1 }); setTimeout(() => old.close(), 1000); }
     }
@@ -727,7 +731,7 @@ const TROUBLE = {
   nobody: 'No game with that code yet. Check the code, and keep the other phone on its waiting screen.',
   slow: 'Found the game. This network blocks the direct line, so it is taking the backup route.',
   offline: 'Cannot reach the other phone. Check the internet connection. Trying again.',
-  full: 'That game already has two players.',
+  full: 'That game already has two players. Trying again.',
   moved: 'This game is now open in another window.',
   alone: 'Online play needs you to be signed in to Claude and invited to this page. You can still play on one phone.'
 };
@@ -786,6 +790,7 @@ function hear(d) {                                       // a message from the o
 }
 function up(on) {                                        // the other phone came or went
   linked = on;
+  if (on) trouble = '';
   if (my.role === 'host') {
     if (on && $('game').hidden) enter();
     if (on) link.send({ game: pack(G) });
