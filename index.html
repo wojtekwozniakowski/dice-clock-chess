@@ -406,8 +406,8 @@ const Game = (() => {
 // To use your own server: { host: 'peer.example.com', port: 443, path: '/', secure: true }
 const MEET = window.MEET || {};
 // The backup road: public MQTT relays, tried in this order. Only the game goes through them. To use your own, put its address here,
-// as wss://host/mqtt or wss://user:password@host/mqtt. The last one uses the normal web port and the open login its makers publish.
-const RELAYS = window.RELAYS || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://public:public@public.cloud.shiftr.io/mqtt'];
+// as wss://host/mqtt or wss://user:password@host/mqtt. The first one uses the normal web port and the open login its makers publish.
+const RELAYS = window.RELAYS || ['wss://public:public@public.cloud.shiftr.io/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
 const PEERJS = ['https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', 'https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js'];
 const QRCODE = ['https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js', 'https://unpkg.com/qrcode-generator@2.0.4/dist/qrcode.js'];
 
@@ -428,11 +428,11 @@ async function load(list) {
 }
 
 // A small MQTT client: listens on one topic, sends to any. It keeps itself connected until shut() is called.
-function relay(url, topic, ready, hear) {
+function relay(url, topic, ready, hear, refused) {
   const words = new TextEncoder(), text = t => { const b = words.encode(t); return [b.length >> 8, b.length & 255, ...b]; };
   const at = new URL(url), login = [at.username, at.password].filter(Boolean).map(decodeURIComponent);
   at.username = at.password = '';
-  let ws = null, open = false, off = false, inbox = new Uint8Array(), wait = 3000, again, silent;
+  let ws = null, open = false, ever = false, off = false, inbox = new Uint8Array(), wait = 3000, again, silent;
   function put(kind, body = []) {                          // one packet: what it is, how long it is, what is in it
     const size = [];
     let n = body.length;
@@ -449,6 +449,7 @@ function relay(url, topic, ready, hear) {
     ws.onmessage = e => { if (now === ws) take(new Uint8Array(e.data)); };
     ws.onclose = () => {
       if (now !== ws || off) return;
+      if (!ever && refused) return refused();             // not reachable from here: let the guest take the next road
       open = false;
       again = setTimeout(connect, wait);
       wait = Math.min(wait * 2, 60000);
@@ -464,7 +465,7 @@ function relay(url, topic, ready, hear) {
       const kind = inbox[0] >> 4, body = inbox.slice(i, i + n);
       inbox = inbox.slice(i + n);
       if (kind === 2 && !body[1]) put(0x82, [0, 1, ...text(topic), 0]);          // let in: ask for our messages
-      if (kind === 9) { open = true; wait = 3000; ready(); }                     // now we get them
+      if (kind === 9) { open = ever = true; wait = 3000; ready(); }                     // now we get them
       if (kind === 3) {
         let d;
         try { d = JSON.parse(new TextDecoder().decode(body.slice(2 + (body[0] << 8 | body[1])))); } catch { continue; }
@@ -575,7 +576,7 @@ function webLink({ host, code, me, road = 0, took, hear, up, say }) {
       close() { if (c.open) r.send(topic + 'host', { from: mine, bye: 1 }); c.open = false; r.shut(); },
       check: () => r.check()
     };
-    const r = relay(url, topic + mine, () => { c.open = true; on.open(); }, m => m.bye ? on.close() : on.data(m.d));
+    const r = relay(url, topic + mine, () => { c.open = true; on.open(); }, m => m.bye ? on.close() : on.data(m.d), () => on.close());
     return c;
   }
   function hangUp() {
