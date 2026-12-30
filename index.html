@@ -1039,7 +1039,7 @@ function words() {
   if (asking) {
     const last = asking === 1 ? 'last move' : `last ${asking} moves`;
     return alone() ? { side: 'b', t: `Whose ${last}?`, s: 'The replies go back too.', acts: ['White', 'Black'], off: ['w', 'b'].map(s => Game.back(G, s, asking) < 0), even: true }
-      : { side: colour(), t: `Undo your ${last}?`, s: `${p.t === colour() ? (asking === 1 ? 'The reply goes' : 'The replies go') + ' back too. ' : ''}You can do this once a game.`, acts: ['Undo', 'Cancel'] };
+      : { side: colour(), t: `Undo your ${last}?`, s: `${asking > 1 ? 'The replies go back too. ' : p.t === colour() ? 'The reply goes back too. ' : ''}You can do this once a game.`, acts: ['Undo', 'Cancel'] };
   }
   if (look >= 0) return { side: look % 2 ? 'w' : 'b', t: look ? `${SIDE[look % 2 ? 'w' : 'b']}, move ${Math.ceil(look / 2)}` : 'The start', s: times(Date.now()), acts: ['Back to now'], quiet: true };
   if (p.over) return { side: p.win || p.t, king: p.win, t: ending(p), s: undoers().some(s => Game.STEPS.some(n => Game.back(G, s, n) >= 0)) ? 'Use Undo to try another line.' : '', acts: ['New game'] };
@@ -1070,7 +1070,7 @@ function panel() {
       b.className = w.even ? 'even' : '';
     }
   } else faces(Date.now());
-  put($('live'), w ? `${w.t}. ${w.quiet ? '' : w.s}` : `${you(p.t) ? 'Your move' : SIDE[p.t] + ' to move'}${p.check ? ', in check' : ''}.`);
+  put($('live'), w ? `${w.t}${/[.?]$/.test(w.t) ? '' : '.'} ${w.quiet ? '' : w.s}` : `${you(p.t) ? 'Your move' : SIDE[p.t] + ' to move'}${p.check ? ', in check' : ''}.`);
   for (const b of $('steps').querySelectorAll('button')) {
     const n = +b.dataset.n, undo = b.dataset.do === 'undo', who = undoers();
     const spent = undo && who.every(s => G.spent[s].includes(n));
