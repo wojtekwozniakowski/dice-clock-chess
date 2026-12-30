@@ -2,17 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- One file, no build step. Put it on any https web host as index.html and open it on both phones: one hosts, the other joins.
-     The script has three parts: the chess rules and the recording, the connection between the phones, and the screen. -->
-<title>Dice clock chess</title>
-<meta name="claude:search" content="A two-player chess game for phones where a die is the clock. Each turn a player throws a die that shows 4 to 9 and gets that many seconds to move. One phone hosts and the other joins with a code, or two people share one screen. Every turn is recorded, so players can take back 1, 2, 3 or 5 moves, even after checkmate. Bold red, white and black board game look. Also known as dice chess, blitz chess or chess with takebacks.">
+<!-- One page and the two libraries in lib/, no build step. Put them on any https web host and open the page on both phones:
+     one hosts, the other joins. The script has three parts: the chess rules, the clock and the recording; the connection between
+     the phones; and the screen. -->
+<title>Clock chess</title>
+<meta name="description" content="Chess for two phones with a tournament clock. Each player can undo 1, 3 or 5 moves once a game, and both phones show the pieces going back.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#c4122a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap">
 <style>
-/* One look in every theme: a red casino die, white and black sides, a blush board. */
+/* One look in every theme: red, white and black sides, a blush board. */
 :root{color-scheme:light;--red:#c4122a;--deep:#960b1e;--ink:#21080e;--light:#ffede6;--dark:#f09e90;--sun:#ffd24a}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -24,6 +25,7 @@ h1,h2,b{font-weight:800;line-height:1.05;letter-spacing:-.01em}
 button,input{font:inherit;color:inherit}
 button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button:disabled{cursor:default}
+fieldset{border:0;margin:0;padding:0}
 :focus-visible{outline:3px solid var(--sun);outline-offset:-3px}
 .w{--bg:#fff;--fg:var(--ink);--fill:#fff;--line:var(--ink)}
 .b{--bg:var(--ink);--fg:#fff;--fill:var(--ink);--line:#fff}
@@ -48,14 +50,12 @@ button:disabled{cursor:default}
     <symbol id="k" viewBox="1.5 -.7 45 45"><path d="M24 3v11M19.3 7h9.4" fill="none" stroke="var(--edge,var(--ink))" stroke-width="6.4" stroke-linecap="round"/><path d="M24 3v11M19.3 7h9.4" fill="none" stroke="var(--fill)" stroke-width="2.2" stroke-linecap="round"/><g fill="var(--fill)" stroke="var(--edge,var(--ink))" stroke-width="2.2" stroke-linejoin="round"><path d="M24 17.5c1.6-4.3 5-6 8.5-5.7 4.6.4 7.8 4.1 7.3 8.9-.5 4.9-4.3 7.8-4.8 12.3l1 3.5H12l1-3.5c-.5-4.5-4.3-7.4-4.8-12.3-.5-4.8 2.7-8.5 7.3-8.9 3.5-.3 6.9 1.4 8.5 5.7z"/><use href="#foot"/></g><path d="M24 18v11.5M13.8 32c6-2.3 14.4-2.3 20.4 0" fill="none" stroke="var(--line)" stroke-width="2.2" stroke-linecap="round"/></symbol>
   </defs>
 </svg>
-
 <main>
 <style>
 #lobby{position:relative;display:grid;grid-template-rows:1fr auto}
 .poster{display:flex;flex-direction:column;overflow:hidden;padding:22px 20px 0}
-.poster h1{font-size:clamp(40px,12.5vw,60px);line-height:.95;max-width:6em}
-.poster p{font-size:17px;max-width:20em;margin-top:12px}
-.poster claude-share{position:absolute;top:14px;right:12px;--claude-color:#fff;--claude-background:transparent}
+.poster h1{font-size:clamp(48px,16vw,76px);line-height:.92;max-width:4em}
+.poster p{font-size:17px;max-width:19em;margin-top:12px}
 .poster svg{flex:1;min-height:150px;margin-top:10px;overflow:visible}
 #lobby nav{background:#fff;color:var(--ink);padding:16px 16px 20px;display:grid;gap:8px}
 #lobby nav button{min-height:62px;padding:8px 18px;text-align:left;font-weight:700;font-size:19px;line-height:1.25;background:var(--light)}
@@ -67,23 +67,30 @@ button:disabled{cursor:default}
 </style>
 <section id="lobby" hidden>
   <div class="poster">
-    <claude-share></claude-share>
-    <h1>Dice clock chess</h1>
-    <p>Throw the die. It shows 4 to 9, and that is how many seconds you get to move.</p>
-    <svg viewBox="40 24 310 270" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-      <path d="M195 246L1600 880 200 880z" fill="#a90e23"/>
-      <g stroke-width="22" stroke-linejoin="round">
-        <path d="M75 186l120 60v130l-120-60z" fill="#d92640" stroke="#d92640"/>
-        <path d="M195 246l120-60v130l-120 60z" fill="#8c0a1b" stroke="#8c0a1b"/>
-        <path d="M195 126l120 60-120 60-120-60z" fill="#ee4058" stroke="#ee4058"/>
+    <h1>Clock chess</h1>
+    <p>Two phones, one tournament clock, and a few chances to take a move back.</p>
+    <svg viewBox="16 4 308 286" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+      <path d="M298 150L1700 1000H160V290z" fill="#a90e23"/>
+      <path d="M42 146a16 16 0 0 1 16-16h224a16 16 0 0 1 16 16v180H42z" fill="#8c0a1b"/>
+      <rect x="28" y="142" width="256" height="190" rx="16" fill="#e8344d"/>
+      <path d="M58 130h224a16 16 0 0 1 11 4.5l-16 9.5a16 16 0 0 0-9-2H44a16 16 0 0 0-10 3l12-11a16 16 0 0 1 12-4z" fill="#f4657a"/>
+      <g stroke-linejoin="round" stroke-width="2.5" stroke="#21080e">
+        <path d="M66 112h20v26H66z" fill="#fff"/><rect x="50" y="98" width="52" height="18" rx="7" fill="#fff"/>
+        <path d="M238 124h20v14h-20z" fill="#21080e"/><rect x="222" y="112" width="52" height="16" rx="7" fill="#21080e"/>
       </g>
-      <g fill="#fff">
-        <g transform="matrix(1.2 .6 0 1.3 75 186)"><circle cx="20" cy="20" r="9.5"/><circle cx="50" cy="20" r="9.5"/><circle cx="80" cy="20" r="9.5"/><circle cx="20" cy="50" r="9.5"/><circle cx="50" cy="50" r="9.5"/><circle cx="80" cy="50" r="9.5"/><circle cx="20" cy="80" r="9.5"/><circle cx="50" cy="80" r="9.5"/><circle cx="80" cy="80" r="9.5"/></g>
-        <g transform="matrix(1.2 -.6 0 1.3 195 246)" opacity=".92"><circle cx="20" cy="20" r="9.5"/><circle cx="20" cy="50" r="9.5"/><circle cx="20" cy="80" r="9.5"/><circle cx="50" cy="50" r="9.5"/><circle cx="80" cy="20" r="9.5"/><circle cx="80" cy="50" r="9.5"/><circle cx="80" cy="80" r="9.5"/></g>
-        <g transform="matrix(1.2 .6 1.2 -.6 75 186)"><circle cx="16" cy="16" r="8.5"/><circle cx="84" cy="84" r="8.5"/><circle cx="16" cy="84" r="8.5"/><circle cx="84" cy="16" r="8.5"/></g>
+      <g transform="translate(92 218)">
+        <circle r="56" fill="#21080e"/><circle r="50" fill="#fff"/>
+        <path d="M0-46v9M23-39.8l-4 7M39.8-23l-7 4M46 0h-9M39.8 23l-7-4M23 39.8l-4-7M0 46v-9M-23 39.8l4-7M-39.8 23l7-4M-46 0h9M-39.8-23l7 4M-23-39.8l4 7" stroke="#21080e" stroke-width="4" stroke-linecap="round"/>
+        <path d="M-3-44l-17 5 8 14z" fill="#c4122a"/>
+        <path d="M0 0l-9-33M0 0l-21 13" stroke="#21080e" stroke-width="6" stroke-linecap="round" fill="none"/><circle r="5.5" fill="#21080e"/>
       </g>
-      <ellipse cx="216" cy="190" rx="66" ry="25" fill="#d62d45"/>
-      <use class="w" href="#n" x="103" y="22" width="184" height="184"/>
+      <g transform="translate(220 218)">
+        <circle r="56" fill="#fff"/><circle r="50" fill="#21080e"/>
+        <path d="M0-46v9M23-39.8l-4 7M39.8-23l-7 4M46 0h-9M39.8 23l-7-4M23 39.8l-4-7M0 46v-9M-23 39.8l4-7M-39.8 23l7-4M-46 0h9M-39.8-23l7 4M-23-39.8l4 7" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+        <path d="M-3-44l-17 5 8 14z" fill="#ffd24a"/>
+        <path d="M0 0l27-20M0 0l-16-17" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/><circle r="5.5" fill="#fff"/>
+      </g>
+      <use class="w" href="#n" x="93" y="6" width="132" height="132"/>
     </svg>
   </div>
   <nav>
@@ -96,6 +103,7 @@ button:disabled{cursor:default}
 
 <style>
 .meet{display:flex;flex-direction:column;align-items:center;gap:16px;padding:8px 20px 24px;text-align:center;overflow-y:auto}
+.meet>*{flex:none}
 .meet>.icon{align-self:flex-start;margin-left:-10px}
 .meet h2{font-size:clamp(30px,8.5vw,42px);max-width:11em}
 .meet p{max-width:24em}
@@ -105,22 +113,40 @@ button:disabled{cursor:default}
 #digits{width:min(100%,420px);height:104px;padding:0 0 0 .04em;border:0;border-radius:0;text-align:center;background:#fff;color:var(--ink);outline-offset:-6px}
 #digits::placeholder{color:#e9c9c2}
 .go{min-height:52px;padding:10px 24px;background:#fff;color:var(--ink);font-weight:700;font-size:18px}
-.pair{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-#side{border:0;margin:0;padding:0;display:flex;align-items:center;gap:4px}
-#side legend{float:left;padding:0 12px 0 0;font-weight:700}
-#side label{position:relative;display:grid;place-items:center;min-width:88px;height:48px;background:var(--bg);color:var(--fg);font-weight:700;opacity:.6;cursor:pointer}
-#side label:has(:checked){opacity:1;box-shadow:0 0 0 3px var(--sun)}
-#side input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
-#open{display:grid;gap:8px;width:min(100%,420px)}
+#setup{gap:14px}
+#setup h2{margin-top:-6px}
+#setup .go{width:min(100%,420px);background:var(--sun)}
+#side,#clock{width:min(100%,420px);text-align:left}
+#side{display:grid;grid-template-columns:auto 1fr 1fr;align-items:center;gap:4px}
+#side span{padding-right:12px;font-weight:700}
+#side label{position:relative;display:grid;place-items:center;height:48px;background:var(--bg);color:var(--fg);font-weight:700;opacity:.6;cursor:pointer}
+#side label:has(:checked){opacity:1;box-shadow:0 0 0 3px var(--sun);z-index:1}
+#clock{display:grid;gap:4px}
+#clock legend{padding:0 0 6px;font-weight:700}
+#clock label{position:relative;display:grid;grid-template-columns:7em 1fr;align-items:center;gap:0 8px;min-height:46px;padding:7px 14px;background:var(--deep);line-height:1.25;cursor:pointer}
+#clock label:has(:checked){background:#fff;color:var(--ink);box-shadow:0 0 0 3px var(--sun);z-index:1}
+#clock b{font-size:18px;font-weight:700}
+#clock span{font-size:15px}
+#side input,#clock input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+#where{font-size:15px;min-height:1.4em}
 </style>
+<section id="setup" class="meet" hidden>
+  <button class="icon leave" aria-label="Back to the start"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
+  <h2>New game</h2>
+  <fieldset id="side" aria-label="You play"><span aria-hidden="true">You play</span><label class="w"><input type="radio" name="side" value="host" checked>White</label><label class="b"><input type="radio" name="side" value="guest">Black</label></fieldset>
+  <fieldset id="clock"><legend>Clock for each player</legend></fieldset>
+  <p id="where"></p>
+  <button id="begin" class="go"></button>
+</section>
+
 <section id="wait" class="meet" hidden>
   <button class="icon leave" aria-label="Back to the start"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
   <h2>Waiting for the other player</h2>
   <p id="how"></p>
   <div id="qr" hidden></div>
   <output id="code"></output>
-  <div class="pair"><claude-share hidden><button class="go">Invite the other player</button></claude-share><button id="share" class="go" hidden></button></div>
-  <fieldset id="side"><legend>You play</legend><label class="w"><input type="radio" name="side" value="host" checked>White</label><label class="b"><input type="radio" name="side" value="guest">Black</label></fieldset>
+  <button id="share" class="go" hidden></button>
+  <p id="terms"></p>
   <p id="waitsay" role="status"></p>
 </section>
 
@@ -129,14 +155,13 @@ button:disabled{cursor:default}
   <h2>Join a game</h2>
   <label for="digits">Enter the 5-digit code from the other phone</label>
   <input id="digits" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="00000">
-  <div id="open"></div>
   <p id="joinsay" role="status"></p>
 </section>
 
 <style>
 #game{container-type:size;position:relative;overflow:hidden}
-.table{--s:min(100vw,100vh - 246px);height:100%;display:grid;grid-template:44px auto minmax(92px,136px) 60px 50px/min(100%,max(var(--s),440px));justify-content:center;align-content:space-between;padding-bottom:6px}
-@supports (width:1cqw){.table{--s:min(100cqw,100cqh - 256px)}}
+.table{--s:min(100vw,100vh - 272px);height:100%;display:grid;grid-template:44px auto minmax(92px,120px) 77px 50px/min(100%,max(var(--s),440px));justify-content:center;align-content:space-between;padding-bottom:6px}
+@supports (width:1cqw){.table{--s:min(100cqw,100cqh - 272px)}}
 .table header{display:flex;align-items:center}
 .table header p{flex:1;text-align:center;font-weight:700}
 .table header i{display:inline-block;width:10px;height:10px;margin-right:8px;border-radius:50%;border:2px solid #fff}
@@ -153,44 +178,48 @@ button:disabled{cursor:default}
 .sq.d i{color:#7c1626}
 .sq i.f{right:3px;bottom:3px}.sq i.r{left:3px;top:3px}
 .sq .pc{position:absolute;inset:3%;width:94%;height:94%}
-.sq .lift{z-index:3}
+.sq .lift,.sq.fly .pc{z-index:3}
 .sq.aim{box-shadow:inset 0 0 0 4px var(--ink)}
-.sq:has(.lift){z-index:3}
+#arrow{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;fill:var(--red);stroke:#fff;stroke-width:.035;stroke-linejoin:round}
 #promo{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);z-index:4;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px;background:var(--red);width:62%}
 #promo button{aspect-ratio:1;background:var(--light);padding:8%}
-#panel{container-type:inline-size;display:flex;align-items:stretch;background:var(--bg);color:var(--fg)}
-#throw{flex:1;display:flex;align-items:center;gap:16px;padding:8px 16px;text-align:left;color:inherit}
-#die{flex:none;width:74px;height:74px;padding:11px;gap:5px;border-radius:17px;background:var(--red);box-shadow:inset 0 -6px 0 var(--deep);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr)}
-#die i{border-radius:50%;background:#fff;opacity:0;transform:scale(.3);transition:.12s}
-#die i.on{opacity:1;transform:none}
-#king{flex:none;width:64px;height:64px;--edge:var(--fg)}
-#title{display:block;font-size:26px}
-#title.big{font-size:clamp(28px,11.2cqi,44px);white-space:nowrap;font-variant-numeric:tabular-nums}
+#panel{container-type:inline-size;display:grid}
+#clocks{display:grid;grid-template-columns:1fr 1fr}
+.face{position:relative;display:grid;grid-template:auto auto/1fr auto;align-content:center;align-items:baseline;gap:2px 8px;padding:4px 14px 8px;background:var(--bg);color:var(--fg);line-height:1.2}
+.face b{font-size:17px}
+.face small{font-size:15px;text-align:right}
+.face span{grid-column:1/-1;font-weight:800;font-size:clamp(34px,13cqi,58px);line-height:1;letter-spacing:-.015em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.face:not(.on) :is(b,span){opacity:.5}
+.face.on::after{content:"";position:absolute;inset:auto 0 0;height:7px;background:var(--sun)}
+.face.low.on span{color:var(--red)}.b.face.low.on span{color:var(--sun)}
+#say{display:flex;align-items:center;gap:14px;padding:6px 14px;background:var(--bg);color:var(--fg)}
+#say p{flex:1}
+#king{flex:none;width:60px;height:60px;--edge:var(--fg)}
+#title{display:block;font-size:clamp(20px,6.4cqi,26px)}
 #sub{display:block;margin-top:4px;line-height:1.3}
-#acts{display:grid;align-content:center;gap:6px;padding:8px 12px 8px 0}
-#acts button{min-height:44px;padding:4px 14px;background:var(--red);color:#fff;font-weight:700;line-height:1.15}
-#acts button+button{background:none;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
-.mine #die{animation:ask 1.5s ease-in-out infinite}
-#panel.toss #die{animation:toss .65s linear}
-.hurry #title{color:var(--red)}
-.b.hurry #title{color:var(--sun)}
-@keyframes ask{0%,60%,100%{transform:none}70%{transform:rotate(-9deg)}80%{transform:rotate(8deg)}90%{transform:rotate(-4deg)}}
-@keyframes toss{0%{transform:none}30%{transform:translateY(-26px) rotate(170deg) scale(1.12)}62%{transform:rotate(330deg)}76%{transform:translateY(-7px) rotate(350deg)}100%{transform:rotate(360deg)}}
-#back{display:flex;align-items:center;gap:6px;padding:0 12px}
-#back span{flex:1 0 auto;font-weight:700}
-#back button{flex:0 1 54px;height:46px;background:var(--deep);font-weight:700;font-size:20px}
-#back button:disabled{opacity:.45}
-.over #back button:enabled{background:#fff;color:var(--ink)}
-#tape{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;padding:0 12px}
+#acts{flex:none;display:grid;gap:6px;min-width:88px}
+#acts button{min-height:42px;padding:4px 14px;background:var(--red);color:#fff;font-weight:700;line-height:1.15}
+#acts button:disabled{opacity:.4}
+#acts button+button:not(.even){background:none;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+#steps{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:7px 12px 5px}
+#steps div{display:grid;grid-template:auto 1fr/repeat(3,1fr);gap:4px}
+#steps span{grid-column:1/-1;font-weight:700;font-size:15px;line-height:1}
+#steps button{background:#fff;color:var(--ink);font-weight:800;font-size:20px;line-height:1}
+#steps button:disabled{background:var(--deep);color:#fff;opacity:.55}
+#steps button.spent{position:relative;background:none;opacity:1;color:#f3a9a4;box-shadow:inset 0 0 0 2px var(--deep)}
+#steps button.spent::after{content:"";position:absolute;inset:calc(50% - 1.5px) 22%;height:3px;background:currentColor;transform:rotate(-24deg)}
+#steps button.asked{background:var(--sun)}
+#tape{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;padding:3px 12px 0}
 #tape::-webkit-scrollbar{display:none}
 #tape button{flex:none;display:flex;align-items:center;gap:3px;height:44px;padding:0 10px 0 5px;background:var(--bg);color:var(--fg);--edge:var(--fg);font-weight:700}
 #tape svg{width:25px;height:25px}
 #tape .word{padding:0 12px}
 #tape .gone{opacity:.42}
 #tape .at{box-shadow:inset 0 -5px 0 var(--sun)}
-@container (max-height:640px){#king{display:none}#title{font-size:22px}#sub{margin-top:2px;font-size:15px}}
-@container (min-aspect-ratio:11/10){.table{--s:min(100cqh - 32px,100cqw - 372px);grid-template:44px minmax(110px,150px) 64px 1fr/var(--s) minmax(300px,380px);column-gap:24px;row-gap:12px;align-content:center;padding:16px;height:100%;max-height:calc(var(--s) + 32px);margin:auto 0}
-  #board{grid-row:1/-1}#tape{flex-wrap:wrap;align-content:flex-start;overflow:hidden auto;padding:0}#back{padding:0}}
+@container (max-width:419px){#king{display:none}}
+@container (max-height:620px){.table{--s:min(100cqw,100cqh - 230px);grid-template-rows:38px auto 84px 52px 46px}.table .icon{height:38px}#title{font-size:19px}#sub{margin-top:2px;font-size:15px;line-height:1.25}#acts{gap:4px}#acts button{min-height:35px}#steps{padding:4px 12px;gap:12px}#steps div{grid-template:1fr/auto repeat(3,1fr);align-items:stretch}#steps span{grid-column:auto;align-self:center;padding-right:4px}#tape button{height:41px}}
+@container (min-aspect-ratio:11/10){.table{--s:min(100cqh - 32px,100cqw - 372px);grid-template:44px minmax(110px,140px) 72px 1fr/var(--s) minmax(300px,380px);column-gap:24px;row-gap:12px;align-content:center;padding:16px;height:100%;max-height:calc(var(--s) + 32px);margin:auto 0}
+  #board{grid-row:1/-1}#tape{flex-wrap:wrap;align-content:flex-start;overflow:hidden auto;padding:0}#steps{padding:0}}
 </style>
 <section id="game" hidden>
   <div class="table">
@@ -199,16 +228,22 @@ button:disabled{cursor:default}
       <p><i id="lamp"></i><span id="who"></span></p>
       <button class="icon" id="flip" aria-label="Turn the board round"><svg viewBox="0 0 24 24"><path d="M8 20V5M3.5 9.5L8 5l4.5 4.5M16 4v15M11.5 14.5L16 19l4.5-4.5"/></svg></button>
     </header>
-    <div id="board" role="group" aria-label="Chess board"><div id="promo" role="group" aria-label="Turn the pawn into" hidden></div></div>
+    <div id="board" role="group" aria-label="Chess board"><svg id="arrow" viewBox="0 0 8 8" aria-hidden="true"></svg><div id="promo" role="group" aria-label="Turn the pawn into" hidden></div></div>
     <div id="panel">
-      <button id="throw">
-        <span id="die" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-        <svg id="king" aria-hidden="true" hidden><use href="#k"/></svg>
-        <span><b id="title"></b><span id="sub"></span></span>
-      </button>
-      <div id="acts" hidden><button id="act1"></button><button id="act2"></button></div>
+      <div id="clocks">
+        <div id="face-w"><b>White</b><small></small><span></span></div>
+        <div id="face-b"><b>Black</b><small></small><span></span></div>
+      </div>
+      <div id="say" hidden>
+        <svg id="king" aria-hidden="true"><use href="#k"/></svg>
+        <p><b id="title"></b><span id="sub"></span></p>
+        <div id="acts"><button id="act1"></button><button id="act2"></button></div>
+      </div>
     </div>
-    <div id="back"><span>Take back</span><button data-n="1" aria-label="Take back 1 move">1</button><button data-n="2" aria-label="Take back 2 moves">2</button><button data-n="3" aria-label="Take back 3 moves">3</button><button data-n="5" aria-label="Take back 5 moves">5</button></div>
+    <div id="steps">
+      <div role="group" aria-label="Undo"><span>Undo</span><button data-do="undo" data-n="1">1</button><button data-do="undo" data-n="3">3</button><button data-do="undo" data-n="5">5</button></div>
+      <div role="group" aria-label="Redo"><span>Redo</span><button data-do="redo" data-n="1">1</button><button data-do="redo" data-n="3">3</button><button data-do="redo" data-n="5">5</button></div>
+    </div>
     <div id="tape" role="group" aria-label="Recorded moves"></div>
   </div>
   <p id="live" class="sr" aria-live="polite"></p>
@@ -217,10 +252,11 @@ button:disabled{cursor:default}
 
 <script>
 'use strict';
-/* Chess rules and the game recording. No screen or network code in here.
+/* Chess rules, the clock and the recording. No screen or network code in here.
    Squares run 0 (a8) to 63 (h1). Capital letters are White's pieces.
-   A recorded turn is a short string: the die, then the move. "6e2e4" is a throw of 6 and e2 to e4,
-   "5e7e8q" promotes to a queen, and "4" alone means the 4 seconds ran out and the turn was missed. */
+   A recorded move is a short string: the move, then what that player's clock showed after it, in tenths of a second.
+   "e2e4/9000" is e2 to e4 with 15 minutes left. "e7e8q/412" promotes to a queen with 41.2 seconds left.
+   Games without a clock leave the time out. */
 const Rules = (() => {
   const side = p => !p ? '' : p < 'a' ? 'w' : 'b';
   const other = t => t === 'w' ? 'b' : 'w';
@@ -318,17 +354,15 @@ const Rules = (() => {
   const fill = s => ({ ...s, key: s.b.map(p => p || '-').join('') + s.t + s.c + s.ep, check: inCheck(s), moves: legal(s), over: '', win: '' });
   const start = fill({ b: [...'rnbqkbnrpppppppp', ...Array(32).fill(''), ...'PPPPPPPPRNBQKBNR'], t: 'w', c: 'KQkq', ep: -1, h: 0 });
 
-  // The position after one more recorded turn. `past` is every position so far.
-  function next(past, turn) {
-    const s = past[past.length - 1], m = turn.slice(1);
-    if (!m) {                                               // the time ran out
-      if (s.check) return { ...s, over: 'time', win: other(s.t), missed: s.t, moves: [], from: -1, to: -1 };
-      const n = fill({ b: s.b, t: other(s.t), c: s.c, ep: -1, h: s.h + 1 });
-      return Object.assign(settle(past, n), { missed: s.t, from: -1, to: -1 });
-    }
-    const f = square(m), t = square(m.slice(2)), k = s.b[f].toLowerCase();
-    const n = fill(play(s, f, t, m[4]));
-    return Object.assign(settle(past, n), { from: f, to: t, piece: s.b[f], took: !!s.b[t] || (k === 'p' && t === s.ep), promo: m[4] || '' });
+  // The position after one more move. `past` is every position so far. The extra facts say what moved, for the screen.
+  function next(past, m) {
+    const s = past[past.length - 1], f = square(m), t = square(m.slice(2)), p = s.b[f], k = p.toLowerCase();
+    const passed = k === 'p' && t === s.ep, tookAt = passed ? t + (s.t === 'w' ? 8 : -8) : t;
+    const castled = k === 'k' && Math.abs(t - f) === 2;
+    return Object.assign(settle(past, fill(play(s, f, t, m[4]))), {
+      from: f, to: t, piece: p, promo: m[4] || '', took: s.b[tookAt], tookAt,
+      rook: castled ? (t > f ? [f + 3, f + 1] : [f - 4, f - 1]) : null
+    });
   }
   function settle(past, n) {
     if (!n.moves.length) return Object.assign(n, n.check ? { over: 'mate', win: other(n.t) } : { over: 'stale' });
@@ -340,67 +374,138 @@ const Rules = (() => {
 })();
 
 /* The game itself: what is recorded and what a player may ask for.
-   `log` is the recording. Everything on the board is worked out from it, so going back is just a shorter log.
-   `cut` holds the turns that were taken back, until a new turn replaces them. `th` counts throws, so a late message about an old throw is ignored. */
+   `log` is the recording. Everything on the board and on the clocks is worked out from it, so going back is just a shorter log.
+   `cut` holds the moves that were undone, until a new move replaces them, and `by` says who undid each of them.
+   `used` and `run` are the clock of the turn in progress: time already used, and since when it has been running (0 = stopped). */
 const Game = (() => {
-  const fresh = (white = 'host', n = 1) => ({ n, white, log: [], cut: [], roll: 0, th: 0, id: 0, note: '' });
-  const throwDie = () => 4 + crypto.getRandomValues(new Uint32Array(1))[0] % 6;   // 4, 5, 6, 7, 8 or 9
+  const V = 2;                                            // the first version had a die; the two cannot play each other
+  // The clocks of the big tournaments, in seconds. `add` comes after every move.
+  // The World Championship match gives nothing extra for the first 40 moves, then `more`, and only then `add`.
+  const CLOCKS = {
+    blitz: { start: 180, add: 2 },
+    rapid: { start: 900, add: 10 },
+    fast: { start: 2700, add: 30 },
+    classical: { start: 7200, add: 30, first: 40, more: 1800 },
+    none: { start: 0, add: 0 }
+  };
+  const STEPS = [1, 3, 5];                                // how many moves an undo or redo button covers
+  const LAG = 5000;                                       // how much a slow connection may count in the other player's favour
 
-  // Positions for a log: [start, after turn 1, after turn 2, ...]. Works out only what is new, and may run on past the end of the log.
-  let done = [], line = [Rules.start];
+  const fresh = (white = 'host', clock = 'rapid', n = 1) =>
+    ({ v: V, n, white, clock, log: [], cut: [], by: '', spent: { w: '', b: '' }, out: false, used: 0, run: 0, id: 0, note: '' });
+  const timed = g => CLOCKS[g.clock].start > 0;
+  const move = t => t.split('/')[0];
+  const turn = g => g.log.length % 2 ? 'b' : 'w';
+
+  // Positions for a log: [start, after move 1, after move 2, ...]. Works out only what is new. An illegal move throws an error.
+  const done = [], line = [Rules.start];
   function positions(log) {
     let same = 0;
-    while (same < log.length && log[same] === done[same]) same++;
+    while (same < log.length && move(log[same]) === done[same]) same++;
     if (same < log.length) {
-      done = done.slice(0, same);
-      line = line.slice(0, same + 1);
-      for (const turn of log.slice(same)) { line.push(Rules.next(line, turn)); done.push(turn); }
+      done.length = same;
+      line.length = same + 1;
+      for (const m of log.slice(same).map(move)) {
+        if (!line[line.length - 1].moves.includes(m)) throw Error('illegal move');
+        line.push(Rules.next(line, m));
+        done.push(m);
+      }
     }
-    return line;
+    return line.slice(0, log.length + 1);
   }
-  const now = g => positions(g.log)[g.log.length];
+  // The position on the board now. A player whose time has run out loses, unless the other side has only a king left.
+  function tip(g) {
+    const p = positions(g.log)[g.log.length];
+    if (!g.out) return p;
+    const foe = Rules.other(p.t);
+    return { ...p, moves: [], over: 'time', win: p.b.some(x => Rules.side(x) === foe && x.toLowerCase() !== 'k') ? foe : '' };
+  }
 
-  // A player's request. Returns the new game, or null when the request no longer makes sense.
-  function ask(g, who, a) {
-    const p = now(g), n = g.log.length, all = [...g.log, ...g.cut];
-    const turn = who === p.t && !p.over && a.th === g.th;
-    const to = (change) => ({ ...g, roll: 0, note: '', ...change, id: g.id + 1 });
-    const record = t => to({ log: [...g.log, t], cut: [] });
+  // ---- The clocks, in milliseconds
+  function bank(g) {                                      // what both clocks showed when this turn began
+    const n = g.log.length, full = CLOCKS[g.clock].start * 1000, last = i => i < 0 ? full : g.log[i].split('/')[1] * 100;
+    return n % 2 ? { w: last(n - 1), b: last(n - 2) } : { w: last(n - 2), b: last(n - 1) };
+  }
+  const gone = (g, now) => g.used + (g.run ? Math.max(0, now - g.run) : 0);
+  function clocks(g, now) {                               // what they show now; below zero means the time is up
+    const t = timed(g) ? bank(g) : { w: 0, b: 0 }, who = turn(g);
+    t[who] = g.out ? 0 : t[who] - gone(g, now);
+    return t;
+  }
+  function bonus(g, k) {                                  // earned by finishing one's move number k
+    const c = CLOCKS[g.clock];
+    return 1000 * (!c.first || k > c.first ? c.add : k === c.first ? c.more : 0);
+  }
+
+  // ---- Undo and redo. Both count the player's own moves, together with the replies.
+  function back(g, who, n) {                              // how long the log is after this undo, or -1 when it is not possible
+    if (!STEPS.includes(n) || g.spent[who].includes(n)) return -1;
+    return Math.max(-1, g.log.length - 2 * n + (turn(g) === who ? 0 : 1));
+  }
+  function forth(g, who, n) {                             // how many recorded moves this redo puts back, 0 when it is not possible
+    let own = 0;                                          // only the player who undid them can put them back
+    while (g.by[own] === who) own++;
+    return STEPS.includes(n) && Math.ceil(own / 2) >= n ? Math.min(2 * n, own) : 0;
+  }
+
+  // A player's request. Returns the new game, or null when the request is not allowed or no longer makes sense.
+  // The new game's clock is stopped; whoever keeps the game starts it.
+  function ask(g, who, a, now) {
+    const p = tip(g), n = g.log.length, mine = who === p.t && !p.over;
+    if (a.do === 'new') return p.over && a.n === g.n ? { ...fresh(g.white === 'host' ? 'guest' : 'host', g.clock, g.n + 1), id: g.id + 1 } : null;
+    if (a.id !== g.id) return null;                       // about a position that has changed since
+    const to = change => ({ ...g, out: false, used: 0, run: 0, note: '', ...change, id: g.id + 1 });
+    const flag = () => to({ out: true, cut: [], by: '' });
+    const had = timed(g) ? bank(g)[who] : 0, here = had - gone(g, now);
     switch (a.do) {
-      case 'throw': return turn && !g.roll ? to({ roll: throwDie(), th: g.th + 1 }) : null;
-      case 'move': return turn && g.roll && p.moves.includes(a.m) ? record(g.roll + a.m) : null;
-      case 'miss': return turn && g.roll ? record('' + g.roll) : null;
-      case 'go': return Number.isInteger(a.to) && a.to >= 0 && a.to <= all.length && a.to !== n   // back or forward in the recording
-        ? to({ log: all.slice(0, a.to), cut: all.slice(a.to), note: who + (a.to < n ? '-' : '+') + Math.abs(a.to - n) }) : null;
-      case 'void': return g.roll ? to({}) : null;           // the connection dropped mid-turn: that throw does not count
-      case 'new': return a.n === g.n ? { ...fresh(g.white === 'host' ? 'guest' : 'host', g.n + 1), th: g.th, id: g.id + 1 } : null;
+      case 'move': {
+        if (!mine || !p.moves.includes(a.m)) return null;
+        let turn = a.m;
+        if (timed(g)) {                                   // the player's own phone knows best how long the move took, within reason
+          const left = Math.min(had, Number.isFinite(a.left) ? Math.min(a.left, here + LAG) : here);
+          if (left <= 0) return flag();
+          turn += '/' + Math.max(1, Math.round((left + bonus(g, (n >> 1) + 1)) / 100));
+        }
+        return to({ log: [...g.log, turn], cut: [], by: '' });
+      }
+      case 'flag': return mine && timed(g) && n && here <= LAG ? flag() : null;
+      case 'undo': {
+        const k = back(g, who, a.n);
+        return k < 0 ? null : to({ log: g.log.slice(0, k), cut: [...g.log.slice(k), ...g.cut], by: who.repeat(n - k) + g.by,
+          spent: { ...g.spent, [who]: g.spent[who] + a.n }, note: who + '-' + a.n });
+      }
+      case 'redo': {
+        const k = forth(g, who, a.n);
+        return k ? to({ log: [...g.log, ...g.cut.slice(0, k)], cut: g.cut.slice(k), by: g.by.slice(k), note: who + '+' + a.n }) : null;
+      }
     }
     return null;
   }
 
-  // Checks a game that came from storage or from the other phone.
-  const turnOk = t => /^[4-9]([a-h][1-8][a-h][1-8][qrbn]?)?$/.test(t);
+  // Checks a game that came from storage or from the other phone. Returns a clean copy, or null.
   function read(g) {
     try {
-      const { n, white, log, cut, roll, th, id, note } = g;
-      if (![n, roll, th, id].every(Number.isInteger) || !['host', 'guest'].includes(white) || (roll && (roll < 4 || roll > 9))) return null;
-      if (![log, cut].every(l => Array.isArray(l) && l.every(turnOk)) || !/^([wb]?[+-]\d+)?$/.test(note)) return null;
-      const line = positions(log);
-      for (let i = 0; i < log.length; i++) if (line[i].over || (log[i][1] && !line[i].moves.includes(log[i].slice(1)))) return null;
-      return { n, white, log, cut, roll, th, id, note };
+      const { v, n, white, clock, log, cut, by, spent: { w, b }, out, used, run, id, note } = g;
+      const count = x => Number.isSafeInteger(x) && x >= 0, text = (x, shape) => typeof x === 'string' && shape.test(x);
+      if (v !== V || !count(n) || !count(id) || !['host', 'guest'].includes(white) || !Object.hasOwn(CLOCKS, clock)) return null;
+      const shape = CLOCKS[clock].start ? /^[a-h][1-8][a-h][1-8][qrbn]?\/[1-9]\d{0,6}$/ : /^[a-h][1-8][a-h][1-8][qrbn]?$/;
+      if (![log, cut].every(l => Array.isArray(l) && l.length < 1500 && l.every(t => text(t, shape)))) return null;
+      if (!text(by, /^[wb]*$/) || by.length !== cut.length || !text(note, /^([wb][+-][135])?$/)) return null;
+      if (![w, b].every(s => text(s, /^[135]{0,3}$/) && new Set(s).size === s.length)) return null;
+      if (typeof out !== 'boolean' || (out && !(CLOCKS[clock].start && log.length)) || !(used >= 0 && used < 1e9) || !(run >= 0 && run < 1e15)) return null;
+      positions([...log, ...cut]);                        // throws when a move is illegal
+      return { v, n, white, clock, log, cut, by, spent: { w, b }, out, used, run, id, note };
     } catch { return null; }
   }
-  return { fresh, positions, now, ask, read };
+  return { V, LAG, STEPS, fresh, timed, move, positions, tip, clocks, gone, back, forth, ask, read };
 })();
 </script>
 
 <script>
 /* The connection between the two phones.
-   The host phone keeps the game and sends all of it after every change. The guest phone only sends requests ("throw", "move e2e4").
-   Two ways to connect, with the same shape: link(options) returns { send, quiet, shut } and calls hear(message), up(true or false), say(problem).
-   - webLink: used wherever this page is hosted. It tries a direct line first (WebRTC). Where a network does not allow that, the same
-     messages take a backup road through a free public relay.
-   - roomLink: used inside Claude, through the page's shared room. */
+   The host phone keeps the game and sends all of it after every change. The guest phone only sends requests ("move e2e4", "undo 3").
+   It tries a direct line first (WebRTC). Where a network does not allow that, the same messages take a backup road through a free
+   public relay. webLink returns { send, quiet, shut } and calls hear(message), up(true or false) and say(problem). */
 
 // The phones are introduced by the free PeerJS server.
 // To use your own server: { host: 'peer.example.com', port: 443, path: '/', secure: true }
@@ -410,23 +515,15 @@ const MEET = window.MEET || {};
 const RELAYS = window.RELAYS || ['wss://public:public@public.cloud.shiftr.io/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
 // Two libraries, kept next to this page: unchanged copies of the official releases peerjs 1.5.5 and qrcode-generator 2.0.4.
 // The page runs no code from any other address.
-const PEERJS = ['lib/peerjs-1.5.5.min.js'];
-const QRCODE = ['lib/qrcode-2.0.4.js'];
-
-// Only for the copy that lives inside Claude: its address and its one game code. Not used on the web.
-const HOME = { page: '', code: '' };
+const PEERJS = 'lib/peerjs-1.5.5.min.js', QRCODE = 'lib/qrcode-2.0.4.js';
 
 const digits = n => [...crypto.getRandomValues(new Uint32Array(n))].map(x => x % 10).join('');
-async function load(list) {
-  for (const src of list) {
-    const ok = await new Promise(done => {
-      const s = document.createElement('script');
-      s.src = src; s.onload = () => done(true); s.onerror = () => done(false);
-      document.head.append(s);
-    });
-    if (ok) return;
-  }
-  throw Error('offline');
+function load(src) {
+  return new Promise((done, fail) => {
+    const s = document.createElement('script');
+    s.src = src; s.onload = done; s.onerror = () => fail(Error('offline'));
+    document.head.append(s);
+  });
 }
 
 // A small MQTT client: listens on one topic, sends to any. It keeps itself connected until shut() is called.
@@ -492,8 +589,9 @@ function relay(url, topic, ready, hear, refused) {
   };
 }
 
-function webLink({ host, code, me, road = 0, took, hear, up, say }) {
+function webLink({ host, code, me, v, road = 0, took, hear, up, say }) {
   const id = 'dice-clock-chess-' + code, topic = 'dice-clock-chess/' + code + '/', mine = digits(12);
+  const hello = { hi: me, v };                             // who we are, and which version of the game we play
   let peer, conn = null, seat = '', heard = 0, live = false, off = false, opening = false, timer;
   let worked = false, absent = false, fails = 0, waits = 0; // guest: road 0 is the direct line, the others are the relays
   // A relay can lose a message while it reconnects. So the guest numbers its requests and repeats the last one until the host has it,
@@ -554,12 +652,12 @@ function webLink({ host, code, me, road = 0, took, hear, up, say }) {
       miss();
     }, direct ? 5000 : 6000);
     const ended = () => { clearTimeout(slow); if (c === conn) live ? hangUp() : miss(); };
-    c.on('open', () => c.send({ hi: me }));
+    c.on('open', () => c.send(hello));
     c.on('data', d => {
       if (c !== conn || !d || typeof d !== 'object') return;
       clearTimeout(slow);
       heard = Date.now(); fails = 0;
-      if (d.who) return c.send({ hi: me });                // the host page was opened again: introduce ourselves
+      if (d.who) return c.send(hello);                // the host page was opened again: introduce ourselves
       if (!worked) { worked = true; took(road); }
       if (d.moved) { say('moved'); set(false); return shut(); }
       if (d.full) { say('full'); set(false); conn = null; c.close(); return later(3000); }   // the seat may come free: ask again
@@ -609,6 +707,7 @@ function webLink({ host, code, me, road = 0, took, hear, up, say }) {
   function fromGuest(c, d) {
     if (!d || typeof d !== 'object') return;
     if (d.hi) {
+      if (d.v !== v) return say('old');                    // their page is from another version: it could not follow this game
       if (live && c !== conn && d.hi !== seat) { c.send({ full: 1 }); return setTimeout(() => c.close(), 1000); }
       const old = conn;
       if (d.hi !== seat) got = 0;                          // a new player numbers their requests from the start
@@ -622,12 +721,12 @@ function webLink({ host, code, me, road = 0, took, hear, up, say }) {
     if (d.k) { if (d.k <= got) return tell(); got = d.k; }   // seen before: just answer again
     hear(d);
   }
-  const tell = () => conn?.send({ ...latest, n, done: got });
+  const tell = () => conn?.send({ ...latest(), n, done: got });   // latest() writes the message now, so its clocks are right
   const gone = c => { if (c && c === conn) { conn = null; set(false); } };
 
   // ---- Both: notice when the other phone goes quiet, and pick up again after sleep or a change of network
   const beat = setInterval(() => {
-    if (conn?.open) conn.send(host ? { ping: 1 } : !live ? { hi: me } : asked || { ping: 1, n: seen });
+    if (conn?.open) conn.send(host ? { ping: 1 } : !live ? hello : asked || { ping: 1, n: seen });
     if (live && Date.now() - heard > 7000) host ? set(false) : hangUp();
   }, 2000);
   const recheck = () => { relays.forEach(r => r.check()); conn?.check?.(); };
@@ -647,181 +746,171 @@ function webLink({ host, code, me, road = 0, took, hear, up, say }) {
   }
   step();
   function send(d) {
-    if (host) { latest = d; n++; if (conn?.open) tell(); }
+    if (host) { latest = d; n++; if (conn?.open) tell(); }      // the host hands over a function that writes the message
     else { asked = { ...d, k: ++k }; if (conn?.open) conn.send(asked); }
   }
   return { send, quiet: () => Date.now() - heard, shut };
 }
-
-function roomLink({ host, code, me, hear, up, say }) {
-  let room, live = false, off = false, mine = { code, host, me, t: Date.now() }, k = Date.now(), n = 0, seen = null, stops = [], lost;
-  const run = digits(8);                                 // tells this opening of the page from the last one
-  const got = {};
-  const set = on => { if (on !== live) { live = on; up(on); } };
-  const over = e => /grant|revoked|capability/.test(e?.code);        // this person cannot use the room at all
-  let again;
-  const show = patch => {
-    mine = { ...mine, ...patch };
-    if (mine.game?.cut && JSON.stringify(mine).length > 3900) mine.game = { ...mine.game, cut: '' };    // the room carries 4 KB
-    room?.presence({ chess: mine }).catch(e => { if (over(e)) return say('alone'); clearTimeout(again); again = setTimeout(() => off || show({}), 1000); });
-  };
-  function look() {
-    if (off || !room.connected()) return;
-    const all = room.peers().map(p => ({ ...p.presence.chess, tab: p.sameTab, peer: p.peer, at: p.updatedAt })).filter(p => p.code === code).sort((a, b) => b.at - a.at);
-    const them = all.filter(p => !p.tab && !!p.host !== host);
-    if (host) {
-      if (all.some(p => !p.tab && p.host && p.me !== me && p.t > mine.t)) { set(false); say('moved'); return shut(); }    // hosted again elsewhere
-      const g = them.find(p => p.me === mine.seat) || them[0];
-      if (g && g.me !== mine.seat) show({ seat: g.me });
-      const q = Array.isArray(g?.q) ? g.q : [];
-      if (g && !(g.peer in got)) got[g.peer] = Math.max(0, ...q.map(a => +a?.k || 0));    // asked before this page opened: already answered
-      set(!!g);
-      for (const a of q) if (a?.k > got[g.peer]) { got[g.peer] = a.k; hear(a); }
-      return;
-    }
-    const h = them[0];
-    if (h?.seat && h.seat !== me && all.some(p => p.me === h.seat)) return say('full');
-    if (!h || h.seat !== me) return set(false);
-    set(true);
-    if (h.game && h.n !== seen) { seen = h.n; hear(h); }
-  }
-  function shut() {
-    off = true;
-    clearTimeout(lost); clearTimeout(again);
-    stops.forEach(stop => stop());
-    room?.presence({ chess: null }).catch(() => {});
-  }
-  (async () => {
-    room = await Promise.race([claude.use('room'), new Promise(done => setTimeout(done, 20000))]);
-    if (off) return;
-    if (!room) return say('alone');
-    show({});
-    stops = [room.onPeers(look, () => say('alone')), room.onConnection(on => {
-      clearTimeout(lost);
-      if (on) look(); else lost = setTimeout(() => set(false), 3000);
-    })];
-    if (!host) setTimeout(() => live || off || say('nobody'), 5000);
-  })();
-  return {
-    quiet: () => 0,
-    send: d => host ? show({ ...d, n: run + ++n }) : show({ q: [...(mine.q || []).slice(-4), { ...d, k: ++k }] }),
-    shut
-  };
-}
-// Inside Claude: games waiting for a second player, among the people who have this page open.
-async function openGames(list) {
-  const room = await window.claude?.use?.('room');
-  return room?.onPeers(({ peers }) => list(peers.filter(p => !p.sameTab && p.presence.chess?.host && !p.presence.chess.seat && /^\d{5}$/.test(p.presence.chess.code)).map(p => p.presence.chess.code)));
-}
 </script>
 
 <script>
+'use strict';
 {
 const $ = id => document.getElementById(id);
-const inClaude = () => !!window.claude?.use;
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
-const KEY = 'dice-clock-chess';                          // this tab's game survives a reload; the last game also survives closing the page
+// This tab's game survives a reload; the last game also survives closing the page.
+// The name comes from the first version. Keeping it keeps every phone's game code, so old links go on working.
+const KEY = 'dice-clock-chess';
 const read = (from, key = KEY) => { try { return JSON.parse(from.getItem(key)); } catch { return null; } };
 const keep = (to, v, key = KEY) => { try { v ? to.setItem(key, JSON.stringify(v)) : to.removeItem(key); } catch {} };
 const tab = () => { try { return sessionStorage; } catch { return null; } }, phone = () => { try { return localStorage; } catch { return null; } };
 
 const SIDE = { w: 'White', b: 'Black' }, PIECE = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
-const PIPS = ['', '4', '26', '246', '0268', '02468', '025368', '0253684', '01235678', '012345678'];
+const CLOCK = {
+  blitz: ['Blitz', '3 min + 2 s a move', 'Used at the World Blitz Championship'],
+  rapid: ['Rapid', '15 min + 10 s a move', 'Used at the World Rapid Championship'],
+  fast: ['Fast classic', '45 min + 30 s a move', 'Used on the Total Chess World Championship Tour'],
+  classical: ['Classical', '2\u00a0h for 40\u00a0moves, then 30\u00a0min + 30\u00a0s a move', 'Used at the World Championship match'],
+  none: ['No clock', 'As long as you like', '']
+};
 const TROUBLE = {
   nobody: 'No game with that code yet. Check the code, and keep the other phone on its waiting screen.',
   slow: 'Found the game. This network blocks the direct line, so it is taking the backup route.',
   offline: 'Cannot reach the other phone. Check the internet connection. Trying again.',
   full: 'That game already has two players. Trying again.',
   moved: 'This game is now open in another window.',
-  alone: 'Online play needs you to be signed in to Claude and invited to this page. You can still play on one phone.'
+  old: 'One phone has another version of the game open. Reload the page on both phones.'
 };
+const STEP = 1300;                                       // how long each move takes to go back, or to come again
 
 let my = null, G = null, link = null, linked = false;    // this phone's part, the game, the line to the other phone
-let look = -1;                                           // recorded turn being looked at, or -1 for the live game
-let sel = -1, drag = null, promo = '';                   // the move being made
-let hold = '';                                           // guest only: a move sent but not confirmed yet
-let clock = null, toss = 0, timer = 0;                   // the die: what it is counting, and when it was thrown
-let turned = false, last = '', taped = '', trouble = '';
+let guess = null;                                        // guest only: the game with our own move in it, until the host has answered
+let look = -1, asking = 0;                               // the recorded move being looked at; the undo button waiting for a yes
+let sel = -1, drag = null, promo = '', dropped = false;  // the move being made; dropped: the piece is already where it lands
+let shown = null, replay = null, rest = 0;               // the moves on the board; moves being undone or redone right now, and until when
+let plan = null, timer = 0, ticked = 0, saved = 0, flagged = false, turned = false, taped = '', trouble = '';
 
-const pack = g => ({ ...g, log: g.log.join(' '), cut: g.cut.join(' ') });
-const unpack = g => { const split = s => s ? s.split(' ') : []; try { return Game.read({ ...g, log: split(g.log), cut: split(g.cut) }); } catch { return null; } };
+// A game as text for the other phone or for storage. Clock times are sent as "used so far", since two phones never agree on the time of day.
+function pack(g) {
+  const t = Date.now();
+  return { ...g, log: g.log.join(' '), cut: g.cut.join(' '), used: Math.round(Game.gone(g, t)), run: g.run ? Math.max(0, g.run - t) : -1 };
+}
+function unpack(g, live) {                               // live: the clock is running on the other phone
+  const split = s => s ? s.split(' ') : [];
+  try { return Game.read({ ...g, log: split(g.log), cut: split(g.cut), run: live && g.run >= 0 ? Date.now() + g.run : 0 }); } catch { return null; }
+}
 
 // ---- What this phone may do now
 const alone = () => my.role === 'local';
 const colour = () => alone() ? '' : (my.role === 'host') === (G.white === 'host') ? 'w' : 'b';
-const turns = () => hold ? [...G.log, G.roll + hold] : G.log;
-const tip = () => Game.positions(turns())[turns().length];
+const view = () => guess || G;
+const tip = () => Game.tip(view());
 const ready = () => alone() || linked;
+const late = () => { const g = view(); return !!g.run && Game.clocks(g, Date.now())[tip().t] <= 0; };
 const mine = () => { const p = tip(); return !p.over && ready() && (alone() || p.t === colour()); };
-const canThrow = () => mine() && !G.roll && !toss && look < 0;
-const canMove = () => mine() && !!G.roll && !hold && look < 0;
+const canMove = () => mine() && !replay && !guess && look < 0 && !late();
 
 // ---- Changing the game. The host and one-phone play decide on the spot; a guest asks the host.
-function want(a) {
-  a = { th: G.th, ...a };
-  if (my.role !== 'guest') return commit(Game.ask(G, alone() ? (/throw|move|miss/.test(a.do) ? tip().t : '') : colour(), a));
-  link.send(a);
+function want(a, who = colour()) {
+  a = { id: G.id, ...a };
+  if (my.role === 'guest') link.send(a);
+  else commit(Game.ask(G, who, a, Date.now()));
 }
 function commit(g) {
   if (!g) return false;
+  rest = g.note ? Date.now() + STEP * Math.abs(g.log.length - G.log.length) : 0;    // the clocks wait until the pieces are back
   G = g;
+  pace();
   save();
-  link?.send({ game: pack(G) });
+  tell();
   changed();
   return true;
 }
+const tell = () => link?.send(() => ({ game: pack(G) }));
+function pace(until = Date.now()) {                      // the clock runs while a game is on and both phones are there
+  const on = Game.timed(G) && G.log.length > 0 && !Game.tip(G).over && ready();
+  if (on && !G.run) G = { ...G, run: Math.max(Date.now(), rest) };
+  if (!on && G.run) G = { ...G, used: Game.gone(G, until), run: 0 };
+}
 function save() {
   const now = { ...my, game: G && pack(G), at: Date.now() };
+  saved = now.at;
   keep(tab(), now);
   if (G) keep(phone(), now);
 }
 
 function hear(d) {                                       // a message from the other phone
   if (my.role === 'guest') {
-    const g = unpack(d.game);
-    if (!g) return;
-    G = g; hold = '';
-    if ($('game').hidden) enter();
-    save();
-    return changed();
+    const g = d.game && unpack(d.game, true);
+    if (!g) { if (d.game && d.game.v !== Game.V) say('old'); return; }
+    G = g; guess = null; flagged = false;
+    $('game').hidden ? enter() : changed();
+    return save();
   }
-  if (d.do && commit(Game.ask(G, Rules.other(colour()), { do: d.do, m: d.m, to: d.to, th: d.th, n: d.n }))) return;
-  link.send({ game: pack(G) });
+  const now = Date.now(), a = { do: d.do, m: d.m, n: d.n, id: d.id, left: d.left };
+  if (now >= rest && commit(Game.ask(G, Rules.other(colour()), a, now))) return;
+  tell();
 }
 function up(on) {                                        // the other phone came or went
   linked = on;
   if (on) trouble = '';
   if (my.role === 'host') {
+    pace(Math.max(G.run, Date.now() - link.quiet()));    // time after its last sign of life does not count
     if (on && $('game').hidden) enter();
-    if (on) link.send({ game: pack(G) });
-    else if (G.roll && tip().t !== colour()) commit(Game.ask(G, '', { do: 'void' }));
-  } else hold = '';
+    if (on) tell();
+    save();
+  } else guess = null;
   changed();
 }
 function say(what) {
-  if (what === 'taken') { if (my.role === 'host' && !G.log.length) host(digits(5), { ...G }); return; }   // another phone has this code
+  if (what === 'taken') { if (my.role === 'host' && !G.log.length) host(digits(5), G); return; }   // another phone has this code
   const old = read(phone());                             // the host's own page, reopened from its join link
   if (what === 'nobody' && my.role === 'guest' && old?.role === 'host' && old.code === my.code) return resume(old);
   $(my.role === 'host' ? 'waitsay' : 'joinsay').textContent = TROUBLE[what] || (my.role === 'host' ? '' : `Connecting to game ${my.code}`);
-  trouble = /full|moved|alone/.test(what) ? TROUBLE[what] : '';
+  trouble = /full|moved|old/.test(what) ? TROUBLE[what] : '';
   if (trouble) changed();
 }
 
 // ---- Starting, joining and leaving
-// On the web this phone keeps its own game code, so the join link it shares never changes.
+function setup(role, code = '') {                        // which side, which clock
+  link?.shut();
+  link = my = G = null;
+  plan = { role, code };
+  $('side').hidden = role === 'local';
+  $('begin').textContent = role === 'local' ? 'Start' : 'Open the game';
+  show('setup');
+}
+$('begin').onclick = () => {
+  const picked = name => document.querySelector(`[name=${name}]:checked`).value, clock = picked('clock');
+  keep(phone(), clock, KEY + '-clock');
+  if (plan.role === 'local') begin('local', '', Game.fresh('host', clock));
+  else host(plan.code, Game.fresh(picked('side'), clock));
+};
+{
+  const last = read(phone(), KEY + '-clock'), about = () => { $('where').textContent = CLOCK[document.querySelector('[name=clock]:checked').value][2]; };
+  $('clock').insertAdjacentHTML('beforeend', Object.keys(CLOCK).map(k => `<label><input type="radio" name="clock" value="${k}"${k === (Object.hasOwn(CLOCK, last) ? last : 'rapid') ? ' checked' : ''}><b>${CLOCK[k][0]}</b><span>${CLOCK[k][1]}</span></label>`).join(''));
+  $('clock').onchange = about;
+  about();
+}
+// This phone keeps its own game code, so the join link it shares never changes.
 function host(code, game) {
-  if (inClaude()) return begin('host', code || HOME.code || digits(5), game);
   let own = read(phone(), KEY + '-host');
   if (!own || (code && own.code !== code)) keep(phone(), own = { code: code || digits(5), me: digits(12) }, KEY + '-host');
   begin('host', own.code, game, own.me);
 }
 function begin(role, code = '', game = null, me = digits(12), road = 0) {
   link?.shut();
+  link = null;
+  stop();
   my = { role, code, me, road };                         // `me` lets the same player back in after a reload, `road` is how they got through
-  G = game ? { ...game, roll: 0 } : role === 'guest' ? null : Game.fresh();
-  linked = false; look = sel = -1; hold = promo = last = taped = ''; clock = drag = null; toss = 0; turned = false; trouble = '';
+  G = game;
+  guess = drag = shown = null;
+  look = sel = -1;
+  asking = rest = ticked = 0;
+  linked = dropped = flagged = turned = false;
+  promo = taped = trouble = '';
   save();
-  if (role === 'local') return enter();
+  if (role === 'local') { address(''); return enter(); }
   if (role === 'host') {
     address('#join-' + code);                            // a copied address now invites the other player
     if (G.log.length) enter();
@@ -835,47 +924,53 @@ function begin(role, code = '', game = null, me = digits(12), road = 0) {
     show('joining');
   }
   const now = my, still = f => (...x) => { if (my === now) f(...x); };
-  link = (inClaude() ? roomLink : webLink)({ host: role === 'host', code, me: my.me, road: my.road, took: still(r => { my.road = r; save(); }), hear: still(hear), up: still(up), say: still(say) });
+  link = webLink({ host: role === 'host', code, me: my.me, v: Game.V, road: my.road, took: still(r => { my.road = r; save(); }), hear: still(hear), up: still(up), say: still(say) });
 }
 function address(hash) {
-  if (location.hash === hash) return;
-  try { if (inClaude()) location.hash = hash; else history.replaceState(null, '', hash || location.pathname + location.search); } catch {}
+  if (location.hash !== hash) try { history.replaceState(null, '', hash || location.pathname + location.search); } catch {}
 }
 function enter() {
   show('game');
+  if (my.role !== 'guest') pace();
+  timer ||= setInterval(tick, 100);
   changed();
   stayAwake();
 }
 function leave() {
   link?.shut();
-  link = my = clock = null;
-  clearInterval(timer); timer = toss = 0;
+  stop();
+  clearInterval(timer);
+  link = my = G = null;
+  timer = 0;
   keep(tab(), null);
   address('');
   lobby();
 }
 function lobby() {
-  const s = read(phone()), g = s?.game && unpack(s.game), n = g ? g.log.length : 0;
-  const fit = g && n && Date.now() - s.at < 864e5;
+  const s = read(phone()), g = s?.game && unpack(s.game), n = g ? Math.ceil(g.log.length / 2) : 0;
+  const fit = n && Date.now() - s.at < 864e5;
   $('resume').hidden = !fit;
-  if (fit) $('resume').innerHTML = `Carry on<small>${s.role === 'local' ? 'Game on this phone' : 'Game ' + String(s.code).replace(/\D/g, '')}, ${n} ${n === 1 ? 'turn' : 'turns'} played</small>`;
+  if (fit) $('resume').innerHTML = `Carry on<small>${s.role === 'local' ? 'Game on this phone' : 'Game ' + String(s.code).replace(/\D/g, '')}, ${n} ${n === 1 ? 'move' : 'moves'} played</small>`;
   show('lobby');
 }
-const resume = s => begin(s.role, s.code, s.role === 'guest' ? null : s.game && unpack(s.game), s.me, s.road);
+function resume(s) {
+  if (s.role === 'guest') return begin('guest', s.code, null, s.me, s.road);
+  const g = s.game && unpack(s.game);
+  g ? begin(s.role, s.code, g, s.me, s.road) : setup(s.role, s.code);
+}
 function show(id) {
   for (const s of document.querySelectorAll('main>section')) s.hidden = s.id !== id;
+  scrollTo(0, 0);
 }
 async function meet() {                                  // the waiting screen
-  const code = my.code, web = /^http/.test(location.protocol);
+  const code = my.code, web = /^http/.test(location.protocol), [name, times] = CLOCK[G.clock];
   $('code').textContent = code;
   $('waitsay').textContent = '';
-  $('how').textContent = inClaude() ? 'Invite them to this page first. Then send the join link, or let them scan it. They need to be signed in to Claude.'
-    : web ? 'Scan this with the other phone, send the link, or enter the code there.'
-    : 'Open this page on the other phone, tap Join a game and enter this code.';
+  $('how').textContent = web ? 'Scan this with the other phone, send the link, or enter the code there.' : 'Open this page on the other phone, tap Join a game and enter this code.';
+  $('terms').textContent = `You play ${SIDE[colour()]}. ${name}${Game.timed(G) ? ': ' + times : ''}.`;
   $('share').hidden = !web;
-  $('share').textContent = navigator.share && !inClaude() ? 'Share link' : 'Copy join link';
+  $('share').textContent = navigator.share ? 'Share link' : 'Copy join link';
   $('qr').hidden = true;
-  document.querySelector(`#side [value=${G.white}]`).checked = true;
   if (!web) return;
   try {
     if (!window.qrcode) await load(QRCODE);
@@ -886,108 +981,103 @@ async function meet() {                                  // the waiting screen
     $('qr').hidden = false;
   } catch {}
 }
-const joinUrl = code => (inClaude() ? HOME.page : location.href.split('#')[0]) + '#join-' + code;
+const joinUrl = code => location.href.split('#')[0] + '#join-' + code;
 let awake;
 async function stayAwake() {
-  if (!inClaude()) try { if (!awake || awake.released) awake = await navigator.wakeLock.request('screen'); } catch {}
+  try { if (!awake || awake.released) awake = await navigator.wakeLock.request('screen'); } catch {}
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && my && !$('game').hidden) stayAwake(); });
 
-// ---- The die and its clock
-function changed() {
-  if (!G || $('game').hidden) return;
-  const now = turns().join() + '/' + G.th + '/' + G.roll + '/' + G.n;
-  if (now !== last) {
-    sel = -1; promo = '';
-    putDown();
-    if (turns().join() !== last.split('/')[0]) look = -1;    // a new turn: back to the live game
-  }
-  if (G.roll && !hold) {
-    if (clock?.th !== G.th) {
-      const start = toss || Date.now();
-      clock = { th: G.th, land: calm.matches ? Date.now() : Math.max(Date.now(), start + 650), left: -1, sent: false };
-      toss = start;
-    }
-  } else { clock = null; if (!hold || !G.roll) toss = 0; }
-  if ((clock || toss) && !timer) timer = setInterval(tick, 70);
-  const slid = now !== last && last && look < 0 ? slide(last) : null;
-  last = now;
-  draw(slid);
-}
-function throwDie() {
-  if (!canThrow()) return;
-  if (my.role === 'guest') {                             // the host picks the number; start rolling while it travels
-    toss = Date.now();
-    timer ||= setInterval(tick, 70);
-    setTimeout(() => { if (my && toss && !clock) { toss = 0; draw(); } }, 4000);
-  }
-  want({ do: 'throw' });
-  draw();
-}
+// ---- Time
 function tick() {
-  if (!clock && !toss) { clearInterval(timer); timer = 0; return; }
-  const now = Date.now();
-  if (!clock || now < clock.land) return calm.matches || face(4 + Math.floor(Math.random() * 6));
-  if (toss) { toss = 0; panel(); }
-  const end = clock.land + G.roll * 1000, left = Math.min(G.roll, Math.max(0, Math.ceil((end - now) / 1000)));
-  if (left !== clock.left) { clock.left = left; panel(); }
-  if (now < end || clock.sent) return;
-  if (mine()) {
-    clock.sent = true;
-    if (promo) want({ do: 'move', m: promo + 'q' });     // the pawn got there in time
-    else want({ do: 'miss' });
-  } else if (my.role === 'host' && now > end + 3500 && link.quiet() < 3000) {   // nothing heard from the guest's own clock
-    clock.sent = true;
-    commit(Game.ask(G, tip().t, { do: 'miss', th: G.th }));
+  if (!my || !G || $('game').hidden) return;
+  const now = Date.now(), keeper = my.role !== 'guest';
+  if (keeper && G.run && ticked && now - ticked > 3000) {  // this phone was asleep: that time does not count
+    G = { ...G, used: Game.gone(G, ticked), run: Math.max(now, rest) };
+    tell();
+  }
+  ticked = now;
+  if (!$('clocks').hidden) faces(now);
+  else if (look >= 0) put($('sub'), times(now));
+  if (replay || guess || !G.run) return;
+  const who = tip().t, left = Game.clocks(G, now)[who], own = alone() || who === colour();
+  if (keeper) {
+    if (left <= (own ? 0 : -Game.LAG)) commit(Game.ask(G, who, { do: 'flag', id: G.id }, now));    // a guest's phone reports its own flag first
+    else if (now - saved > 2000) save();
+  } else if (own && left <= 0 && !flagged) { flagged = true; want({ do: 'flag' }); draw(); }
+}
+function digital(ms) {                                     // 1:59:59, 14:32, and tenths for the last ten seconds
+  ms = Math.max(0, ms);
+  if (ms < 10000) return (Math.floor(ms / 100) / 10).toFixed(1);
+  const s = Math.floor(ms / 1000), two = n => String(n).padStart(2, '0');
+  return (s >= 3600 ? Math.floor(s / 3600) + ':' + two(Math.floor(s / 60) % 60) : Math.floor(s / 60)) + ':' + two(s % 60);
+}
+const times = now => { const g = view(), t = Game.clocks(g, now); return Game.timed(g) ? `White ${digital(t.w)}, Black ${digital(t.b)}` : ''; };
+const put = (el, text) => { if (el.textContent !== text) el.textContent = text; };
+function faces(now) {                                    // the two clock faces under the board
+  const g = view(), t = Game.clocks(g, now), p = tip();
+  for (const s of ['w', 'b']) {
+    const el = $('face-' + s), on = p.t === s, look = `face ${s}${on ? ' on' : ''}${t[s] < 20000 ? ' low' : ''}`;
+    if (el.className !== look) el.className = look;
+    put(el.children[1], !on ? '' : p.check ? 'In check' : !g.log.length && (alone() || you(s)) ? 'Move to start' : you(s) ? 'Your move' : 'To move');
+    put(el.children[2], digital(t[s]));
   }
 }
-const face = n => [...$('die').children].forEach((pip, i) => pip.classList.toggle('on', PIPS[n].includes(i)));
 
-// ---- The words beside the die
+// ---- Words in place of the clocks
+const moves = n => `${n} ${n === 1 ? 'move' : 'moves'}`;
+const you = s => !alone() && s === colour();
 function words() {
-  const p = tip(), them = SIDE[p.t], yours = mine(), local = alone();
-  if (!ready()) return trouble ? { t: 'Not connected', s: trouble }
-    : my.role === 'host' ? { t: 'Waiting for the other phone', s: `The game is saved. They can join again with code ${my.code}.` }
-    : { t: 'Reconnecting', s: 'The game is saved on the host phone and carries on when it answers.' };
-  if (look >= 0) {
-    const all = [...turns(), ...G.cut], q = Game.positions(all)[look];
-    return { side: q.t, t: look ? `Turn ${look} of ${all.length}` : 'The start', s: (look ? `${SIDE[Game.positions(all)[look - 1].t]} threw a ${all[look - 1][0]}${q.missed && q.from < 0 ? ' and ran out of time' : ''}. ` : '') + (q.over ? ending(q)[0] : `${SIDE[q.t]} is next.`), acts: ['Play from here', 'Back to now'] };
+  const g = view(), p = tip();
+  if (!ready()) {
+    const still = Game.timed(g) && !p.over ? 'The clocks have stopped.' : 'The game is saved.';
+    return trouble ? { t: 'Not connected', s: trouble }
+      : my.role === 'host' ? { t: 'Waiting for the other phone', s: `${still} They can join again with code ${my.code}.` }
+      : { t: 'Reconnecting', s: `${still} The game carries on when the host phone answers.` };
   }
-  if (p.over) return { side: p.win || p.t, king: p.win, t: ending(p)[0], s: 'Take back a few moves to try another line.', acts: ['New game'] };
-  if (G.roll && !toss && clock) {
-    const n = Math.max(0, clock.left < 0 ? G.roll : clock.left);
-    return { side: p.t, big: true, hurry: n < 4, face: n, t: `${n} ${n === 1 ? 'second' : 'seconds'}`,
-      s: p.check ? (yours ? 'You are in check. Get out in time or it is mate.' : `${them} is in check.`) : local ? `${them}, make your move` : yours ? 'Make your move' : `${them} is moving` };
+  if (replay) return { side: replay.who, t: you(replay.who) ? `You ${replay.sign === '-' ? 'undo' : 'redo'} ${moves(replay.n)}` : `${SIDE[replay.who]} ${replay.sign === '-' ? 'undoes' : 'redoes'} ${moves(replay.n)}`, s: replay.say };
+  if (asking) {
+    const last = asking === 1 ? 'last move' : `last ${asking} moves`;
+    return alone() ? { side: 'b', t: `Whose ${last}?`, s: 'The replies go back too.', acts: ['White', 'Black'], off: ['w', 'b'].map(s => Game.back(G, s, asking) < 0), even: true }
+      : { side: colour(), t: `Undo your ${last}?`, s: `${p.t === colour() ? (asking === 1 ? 'The reply goes' : 'The replies go') + ' back too. ' : ''}You can do this once a game.`, acts: ['Undo', 'Cancel'] };
   }
-  if (toss) return { side: p.t, toss: true, t: 'Throwing', s: local || !yours ? `${them} gets the seconds it shows` : 'You get the seconds it shows' };
-  const [, who, sign, n] = G.note.match(/^([wb]?)([+-])(\d+)$/) || [];
-  const did = n ? `${who ? who === colour() ? 'You' : SIDE[who] : 'You'} ${sign === '-' ? 'took back' : 'put back'} ${n} ${n === '1' ? 'move' : 'moves'}.`
-    : p.missed ? `${p.missed === colour() ? 'You' : SIDE[p.missed]} ran out of time and missed a turn.` : '';
-  const chk = p.check ? `${!local && yours ? 'You are' : them + ' is'} in check.` : '';
-  return { side: p.t, mine: yours, face: 9, t: !local && yours ? 'Your throw' : `${them}'s throw`,
-    s: [did, chk, yours ? 'Tap to throw the die.' : did || chk ? '' : 'Waiting for them to throw.'].filter(Boolean).join(' ') };
+  if (look >= 0) return { side: look % 2 ? 'w' : 'b', t: look ? `${SIDE[look % 2 ? 'w' : 'b']}, move ${Math.ceil(look / 2)}` : 'The start', s: times(Date.now()), acts: ['Back to now'], quiet: true };
+  if (p.over) return { side: p.win || p.t, king: p.win, t: ending(p), s: undoers().some(s => Game.STEPS.some(n => Game.back(G, s, n) >= 0)) ? 'Use Undo to try another line.' : '', acts: ['New game'] };
+  if (!Game.timed(g)) return { side: p.t, t: you(p.t) ? 'Your move' : `${SIDE[p.t]} to move`, s: p.check ? 'In check' : '' };
+  return null;                                           // the clocks
 }
 function ending(p) {
-  const won = !alone() && p.win === colour() ? 'You win.' : `${SIDE[p.win]} wins.`;
-  return { mate: ['Checkmate. ' + won], time: ['Out of time. ' + won], stale: ['Stalemate. A draw.'], bare: ['A draw. Too few pieces to mate.'],
-    three: ['A draw. Same position three times.'], fifty: ['A draw. 50 moves with no capture or pawn move.'] }[p.over];
+  const won = you(p.win) ? 'You\u00a0win.' : `${SIDE[p.win]}\u00a0wins.`;
+  return { mate: 'Checkmate. ' + won, time: p.win ? 'Out of time. ' + won : `A draw. ${SIDE[p.t]} is out of time, but a lone king cannot win.`, stale: 'Stalemate. A draw.', bare: 'A draw. Too few pieces to mate.',
+    three: 'A draw. Same position three times.', fifty: 'A draw. 50 moves with no capture or pawn move.' }[p.over];
 }
+const undoers = () => alone() ? ['w', 'b'] : [colour()];
 function panel() {
-  const w = words();
-  $('panel').className = `${w.side || 'b'}${w.mine ? ' mine' : ''}${w.toss ? ' toss' : ''}${w.hurry ? ' hurry' : ''}`;
-  $('game').classList.toggle('over', !!tip().over && look < 0);
-  $('throw').disabled = !w.mine;
-  $('die').style.display = w.acts || !ready() ? 'none' : '';
-  $('king').toggleAttribute('hidden', !w.king);
-  if (w.face !== undefined) face(w.face);
-  $('title').textContent = w.t;
-  $('title').className = w.big ? 'big' : '';
-  $('sub').textContent = w.s;
-  $('acts').hidden = !w.acts;
-  $('act1').textContent = w.acts?.[0] || '';
-  $('act2').textContent = w.acts?.[1] || '';
-  $('act2').hidden = !w.acts?.[1];
-  if (!w.toss && (!w.big || clock.left === G.roll)) { const said = `${w.t} ${w.s}`; if ($('live').textContent !== said) $('live').textContent = said; }
+  const w = words(), p = tip();
+  $('clocks').hidden = !!w;
+  $('say').hidden = !w;
+  if (w) {
+    $('say').className = w.side || 'b';
+    $('king').toggleAttribute('hidden', !w.king);
+    put($('title'), w.t);
+    put($('sub'), w.s);
+    $('acts').hidden = !w.acts;
+    for (const i of [0, 1]) {
+      const b = $('act' + (i + 1));
+      b.hidden = !w.acts?.[i];
+      put(b, w.acts?.[i] || '');
+      b.disabled = !!w.off?.[i];
+      b.className = w.even ? 'even' : '';
+    }
+  } else faces(Date.now());
+  put($('live'), w ? `${w.t}. ${w.quiet ? '' : w.s}` : `${you(p.t) ? 'Your move' : SIDE[p.t] + ' to move'}${p.check ? ', in check' : ''}.`);
+  for (const b of $('steps').querySelectorAll('button')) {
+    const n = +b.dataset.n, undo = b.dataset.do === 'undo', who = undoers();
+    const spent = undo && who.every(s => G.spent[s].includes(n));
+    b.disabled = !ready() || !!replay || !!guess || !who.some(s => undo ? Game.back(G, s, n) >= 0 : Game.forth(G, s, n));
+    b.className = spent ? 'spent' : undo && asking === n ? 'asked' : '';
+    b.setAttribute('aria-label', `${undo ? 'Undo' : 'Redo'} ${moves(n)}${spent ? ', used' : ''}`);
+  }
 }
 
 // ---- The board
@@ -1000,65 +1090,137 @@ const board = $('board'), cells = Array.from({ length: 64 }, (_, i) => {
 });
 board.prepend(...cells);
 const under = () => alone() ? turned : (colour() === 'b') !== turned;    // is Black at the bottom?
-const sqOf = i => under() ? 63 - i : i;
-const art = (p, extra = '') => `<svg class="pc ${Rules.side(p)}"${extra}><use href="#${p.toLowerCase()}"/></svg>`;
-const goals = (p, f) => new Set(p.moves.filter(m => m.startsWith(Rules.name(f))).map(m => Rules.square(m.slice(2))));
+const sqOf = i => under() ? 63 - i : i;                  // place on the screen to square, and back
+const cellOf = sq => cells[sqOf(sq)];
+const art = (p, extra = '') => `<svg class="pc ${Rules.side(p)}${extra}"><use href="#${p.toLowerCase()}"/></svg>`;
+// Where the piece on f can go: the square to tap, and where the piece lands. To castle, tap the king and then the rook, or two squares along.
+function goals(p, f) {
+  const to = new Map(p.moves.filter(m => m.startsWith(Rules.name(f))).map(m => Rules.square(m.slice(2))).map(t => [t, t]));
+  if (p.b[f].toLowerCase() === 'k') for (const t of [f + 2, f - 2]) if (to.has(t) && (t >> 3) === (f >> 3)) to.set(t > f ? f + 3 : f - 4, t);
+  return to;
+}
 
-function draw(slid) {
-  if (!G) return;
-  const all = [...turns(), ...G.cut], line = Game.positions(all), p = line[look < 0 ? turns().length : look];
-  const to = sel >= 0 && canMove() ? goals(p, sel) : new Set();
+function draw() {
+  if (!G || $('game').hidden) return;
+  const g = view(), n = g.log.length, all = [...g.log, ...g.cut], at = replay ? replay.at : look < 0 ? n : look;
+  const p = replay ? replay.board : Game.positions(all)[at], mv = replay ? replay.mv : p;
+  const to = sel >= 0 && canMove() ? goals(p, sel) : new Map();
   cells.forEach((c, i) => {
     const sq = sqOf(i), pc = p.b[sq];
     if (c.dataset.p !== pc) {
-      c.querySelector('svg')?.remove();
+      for (const old of c.querySelectorAll('.pc')) old.remove();
       if (pc) c.insertAdjacentHTML('beforeend', art(pc));
       c.dataset.p = pc;
+      c.classList.remove('fly');
     }
-    const set = { sel: sq === sel, last: sq === p.from || sq === p.to, dot: to.has(sq) && !pc, hit: to.has(sq) && !!pc, chk: p.check && pc === (p.t === 'w' ? 'K' : 'k') };
+    const set = { sel: sq === sel, last: sq === mv.from || sq === mv.to, dot: to.has(sq) && !pc, hit: to.has(sq) && !!pc, chk: p.check && pc === (p.t === 'w' ? 'K' : 'k') };
     for (const k in set) c.classList.toggle(k, !!set[k]);
     c.setAttribute('aria-label', Rules.name(sq) + (pc ? ` ${SIDE[Rules.side(pc)]} ${PIECE[pc.toLowerCase()]}` : ''));
     const r = c.querySelector('.r'), f = c.querySelector('.f');
     if (r) r.textContent = Rules.name(sq)[1];
     if (f) f.textContent = Rules.name(sq)[0];
   });
-  if (slid) {
-    const a = cells.findIndex((_, i) => sqOf(i) === slid.from), b = cells.findIndex((_, i) => sqOf(i) === slid.to);
-    const dx = a % 8 - b % 8, dy = (a >> 3) - (b >> 3);
-    if (!calm.matches) cells[b].querySelector('svg')?.animate([{ transform: `translate(${dx * 100}%,${dy * 100}%)` }, { transform: 'none' }], { duration: 170, easing: 'ease-out' });
-  }
+  $('arrow').innerHTML = replay ? legs(mv).map(([f, t]) => replay.back ? arrow(t, f) : arrow(f, t)).join('') : '';
   $('promo').hidden = !promo;
   if (promo) $('promo').innerHTML = [...'qrbn'].map(k => `<button data-p="${k}" aria-label="${PIECE[k]}">${art(p.t === 'w' ? k.toUpperCase() : k)}</button>`).join('');
   $('who').textContent = alone() ? 'One phone, two players' : `You are ${SIDE[colour()]}. Game ${my.code}`;
   $('lamp').hidden = alone();
   $('lamp').className = linked ? 'on' : '';
-  const n = turns().length;
-  for (const b of $('back').querySelectorAll('button')) b.disabled = !ready() || +b.dataset.n > n;
-  tape(line, all, n);
+  tape(all, n, at);
   panel();
 }
-let dropped = false;                                     // a dragged piece is already where it lands
-function slide(was) {                                    // did exactly one move get added to what was on screen?
-  const n = turns().length, p = tip(), before = turns().slice(0, n - 1).join();
-  if (dropped) { dropped = false; return null; }
-  return n && p.from >= 0 && was.split('/')[0] === before ? p : null;
+
+// ---- Moving pictures. A new move slides in quickly. An undo or redo goes slowly, one move at a time, with an arrow and a line of words.
+const legs = mv => [[mv.from, mv.to], ...(mv.rook ? [mv.rook] : [])];
+function arrow(a, b) {
+  const [x1, y1, x2, y2] = [a, b].map(sqOf).flatMap(i => [i % 8 + .5, (i >> 3) + .5]), d = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / d, uy = (y2 - y1) / d;
+  const at = (far, side) => `${(x2 - ux * far - uy * side).toFixed(3)} ${(y2 - uy * far + ux * side).toFixed(3)}`;
+  return `<path d="M${at(d, .08)}L${at(.4, .08)}L${at(.4, .27)}L${at(-.08, 0)}L${at(.4, -.27)}L${at(.4, -.08)}L${at(d, -.08)}z"/>`;
+}
+function fly(mv, back, time, wait = 0, held = false) {   // the board already shows where the pieces end up
+  if (calm.matches) return;
+  legs(mv).forEach(([f, t], i) => {
+    if (held && !i) return;                              // dragged there by hand
+    const [a, b] = back ? [t, f] : [f, t], cell = cellOf(b), real = cell.querySelector('.pc');
+    if (!real) return;
+    let pc = real;
+    if (mv.promo && !back) {                             // it walks as a pawn and becomes a queen on arrival
+      cell.insertAdjacentHTML('beforeend', art(mv.piece));
+      pc = cell.lastElementChild;
+      real.animate([{ opacity: 0 }, { opacity: 0 }], { duration: time + wait });
+    }
+    const [x, y] = [sqOf(a) % 8 - sqOf(b) % 8, (sqOf(a) >> 3) - (sqOf(b) >> 3)].map(d => d * 100 / .94), slow = time > 400;
+    cell.classList.add('fly');
+    pc.animate([{ transform: `translate(${x}%,${y}%)` }, ...(slow ? [{ transform: `translate(${x / 2}%,${y / 2}%) scale(1.25)` }] : []), { transform: 'none' }],
+      { duration: time, delay: wait, easing: slow ? 'ease-in-out' : 'ease-out', fill: 'backwards' }).onfinish = () => { cell.classList.remove('fly'); if (pc !== real) pc.remove(); };
+  });
+  if (!mv.took || time < 400) return;
+  const cell = cellOf(mv.tookAt), fade = { duration: time + wait };     // the piece that was taken comes back, or goes again
+  if (back) cell.querySelector('.pc')?.animate([{ opacity: 0 }, { opacity: 0, offset: .5 }, { opacity: 1 }], fade);
+  else {
+    cell.insertAdjacentHTML('afterbegin', art(mv.took));
+    const ghost = cell.firstElementChild;
+    ghost.animate([{ opacity: 1 }, { opacity: 1, offset: .75 }, { opacity: 0 }], fade).onfinish = () => ghost.remove();
+  }
+}
+function caption(mv, back) {
+  const at = Rules.name, side = SIDE[Rules.side(mv.piece)], kind = p => PIECE[p.toLowerCase()], [f, t] = [at(mv.from), at(mv.to)];
+  if (mv.rook) return back ? `${side} king back to ${f}, rook back to ${at(mv.rook[0])}` : `${side} castles: king to ${t}, rook to ${at(mv.rook[1])}`;
+  if (back) return `${side} ${kind(mv.piece)} back from ${t} to ${f}` + (mv.took ? `, ${SIDE[Rules.side(mv.took)]} ${kind(mv.took)} returns` : '');
+  return `${side} ${kind(mv.piece)} from ${f} to ${t}` + (mv.took ? `, takes the ${kind(mv.took)}` : '') + (mv.promo ? `, becomes a ${kind(mv.promo)}` : '');
+}
+function changed() {                                     // the game, or the line to the other phone, is not what it was
+  if (!G || $('game').hidden) return;
+  const g = view(), now = { n: g.n, log: g.log.map(Game.move) }, was = shown;
+  let same = 0;
+  while (was && same < now.log.length && now.log[same] === was.log[same]) same++;
+  if (was && was.n === now.n && same === now.log.length && same === was.log.length) return draw();
+  putDown();
+  stop();
+  look = sel = -1; promo = ''; asking = 0;
+  shown = now;
+  const back = was ? was.log.length - same : 0, forth = now.log.length - same, held = dropped;
+  dropped = false;
+  if (was && was.n === now.n && g.note && back + forth <= 12) {
+    const steps = [];
+    for (let i = was.log.length; i > same; i--) steps.push({ log: was.log, i, back: true });
+    for (let i = same + 1; i <= now.log.length; i++) steps.push({ log: now.log, i, back: false });
+    replay = { steps, k: -1, start: Date.now(), who: g.note[0], sign: g.note[1], n: +g.note[2] };
+    return step();
+  }
+  draw();
+  if (was && was.n === now.n && !back && forth === 1) fly(tip(), false, 260, 0, held);
+}
+function step() {                                        // shows the undone or redone move whose turn it is
+  if (!replay) return;
+  const k = Math.floor((Date.now() - replay.start) / STEP), s = replay.steps[k];
+  if (!s) { stop(); return draw(); }
+  if (k !== replay.k) {
+    const line = Game.positions(s.log), mv = line[s.i], at = s.back ? s.i - 1 : s.i;
+    Object.assign(replay, { k, mv, at, back: s.back, board: line[at], say: caption(mv, s.back) });
+    draw();
+    fly(mv, s.back, 800, 200);
+  }
+  replay.timer = setTimeout(step, replay.start + (k + 1) * STEP - Date.now() + 5);
+}
+function stop() {
+  clearTimeout(replay?.timer);
+  replay = null;
 }
 
 // ---- The recording
-function tape(line, all, n) {
-  const at = look < 0 ? n : look, now = all.join() + '/' + n + '/' + at;
+function tape(all, n, at) {
+  const now = all.map(Game.move).join() + '/' + n + '/' + at;
   if (now === taped) return;
   taped = now;
+  const line = Game.positions(all);
   const chip = (k, side, inner, cls = '') => `<button data-k="${k}" class="${side} ${cls}${k > n ? ' gone' : ''}${k === at ? ' at' : ''}"${k === at ? ' aria-current="true"' : ''}>${inner}</button>`;
   $('tape').innerHTML = chip(0, 'w', 'Start', 'word') + all.map((_, i) => {
-    const p = line[i + 1], who = line[i].t;
-    if (p.from < 0) return chip(i + 1, who, 'missed', 'word');
-    const king = p.piece.toLowerCase() === 'k' && Math.abs(p.to - p.from) === 2;
-    const text = king ? (p.to > p.from ? 'O-O' : 'O-O-O') : (p.took ? '×' : '') + Rules.name(p.to) + (p.promo ? '=' + p.promo.toUpperCase() : '');
-    return chip(i + 1, who, art(p.piece) + text + (p.over === 'mate' ? '#' : p.check ? '+' : ''));
+    const p = line[i + 1], text = p.rook ? (p.to > p.from ? 'O-O' : 'O-O-O') : (p.took ? '×' : '') + Rules.name(p.to) + (p.promo ? '=' + p.promo.toUpperCase() : '');
+    return chip(i + 1, line[i].t, art(p.piece) + text + (p.over === 'mate' ? '#' : p.check ? '+' : ''));
   }).join('');
   const el = $('tape').children[at];
-  $('tape').scrollTo({ left: el.offsetLeft - $('tape').offsetLeft - $('tape').clientWidth + el.offsetWidth + (k => k ? 70 : 12)(at < all.length), top: el.offsetTop - $('tape').offsetTop - 60 });
+  $('tape').scrollTo({ left: el.offsetLeft - $('tape').offsetLeft - $('tape').clientWidth + el.offsetWidth + (at < all.length ? 70 : 12), top: el.offsetTop - $('tape').offsetTop - 60 });
 }
 
 // ---- Fingers, mouse and keys
@@ -1070,11 +1232,13 @@ function go(f, t) {
 }
 function send(m) {
   promo = '';
-  if (my.role === 'guest') { want({ do: 'move', m }); hold = m; changed(); }
-  else want({ do: 'move', m });
-}
-function nudge() {
-  if (!calm.matches) $('panel').animate([{ transform: 'none' }, { transform: 'translateX(-7px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], 240);
+  const now = Date.now(), who = tip().t, a = { do: 'move', m, id: G.id, left: Math.round(Game.clocks(G, now)[who]) };
+  if (my.role !== 'guest') return want({ do: 'move', m }, who);
+  const g = Game.ask(G, who, a, now);
+  if (!g || g.out) return draw();
+  want(a);
+  guess = { ...g, run: Game.timed(g) ? now : 0 };        // show it now; the host's answer replaces it
+  changed();
 }
 const own = sq => { const p = tip(); return Rules.side(p.b[sq]) === p.t; };
 const hitAt = e => {
@@ -1083,19 +1247,19 @@ const hitAt = e => {
 };
 board.addEventListener('pointerdown', e => {
   if (e.button || !e.isPrimary || e.target.closest('#promo')) return;
-  if (promo) { promo = ''; return draw(); }
-  if (!canMove()) { if (canThrow()) nudge(); return; }
-  const sq = hitAt(e);
-  if (sel >= 0 && sq !== sel && goals(tip(), sel).has(sq)) return go(sel, sq);
+  if (promo || asking) { promo = ''; asking = 0; return draw(); }
+  if (!canMove()) return;
+  const sq = hitAt(e), to = sel >= 0 && sq !== sel ? goals(tip(), sel) : null;
+  if (to?.has(sq)) return go(sel, to.get(sq));
   if (!own(sq)) { sel = -1; return draw(); }
-  drag = { sq, x: e.clientX, y: e.clientY, again: sel === sq, moved: false, cell: cells.find((_, i) => sqOf(i) === sq) };
+  drag = { sq, x: e.clientX, y: e.clientY, again: sel === sq, moved: false, cell: cellOf(sq) };
   sel = sq;
   try { board.setPointerCapture(e.pointerId); } catch {}
   draw();
 });
 board.addEventListener('pointermove', e => {
   if (!drag) return;
-  const dx = e.clientX - drag.x, dy = e.clientY - drag.y, pc = drag.cell.querySelector('svg');
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y, pc = drag.cell.querySelector('.pc');
   if (!drag.moved && Math.hypot(dx, dy) < 7) return;
   drag.moved = true;
   pc.classList.add('lift');
@@ -1106,7 +1270,7 @@ board.addEventListener('pointermove', e => {
 const aim = sq => cells.forEach((c, i) => c.classList.toggle('aim', sq >= 0 && sqOf(i) === sq));
 function putDown() {
   if (drag?.moved) aim(-1);
-  const pc = drag?.cell.querySelector('svg');
+  const pc = drag?.cell.querySelector('.pc');
   if (pc) { pc.classList.remove('lift'); pc.style.transform = ''; }
   drag = null;
 }
@@ -1115,9 +1279,11 @@ function drop(e, land) {
   const d = drag;
   putDown();
   if (!d.moved) { if (d.again) { sel = -1; draw(); } return; }
-  const sq = land ? hitAt(e) : -1;
-  if (sq >= 0 && canMove() && goals(tip(), d.sq).has(sq)) { dropped = true; go(d.sq, sq); if (promo) dropped = false; }
-  else draw();
+  const sq = land ? hitAt(e) : -1, to = sq >= 0 && canMove() ? goals(tip(), d.sq).get(sq) : undefined;
+  if (to === undefined) return draw();
+  dropped = to === sq;
+  go(d.sq, to);
+  if (promo) dropped = false;
 }
 board.addEventListener('pointerup', e => drop(e, true));
 board.addEventListener('pointercancel', e => drop(e, false));
@@ -1126,72 +1292,68 @@ board.addEventListener('click', e => {
   if (promo && pick?.closest('#promo')) return send(promo + pick.dataset.p);
   if (e.detail) return;                                  // a tap or mouse press was handled above; this is the keyboard
   const i = cells.indexOf(e.target.closest('.sq'));
-  if (i < 0) return;
-  const sq = sqOf(i);
-  if (!canMove()) { if (canThrow()) nudge(); return; }
-  if (sel >= 0 && goals(tip(), sel).has(sq)) return go(sel, sq);
+  if (i < 0 || !canMove()) return;
+  const sq = sqOf(i), to = sel >= 0 && sq !== sel ? goals(tip(), sel) : null;
+  if (to?.has(sq)) return go(sel, to.get(sq));
   sel = own(sq) && sq !== sel ? sq : -1;
   draw();
 });
 board.addEventListener('keydown', e => {
-  const i = cells.indexOf(document.activeElement), step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -8, ArrowDown: 8 }[e.key];
-  if (i < 0 || !step) return;
-  const j = i + step;
+  const i = cells.indexOf(document.activeElement), by = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -8, ArrowDown: 8 }[e.key];
+  if (i < 0 || !by) return;
+  const j = i + by;
   e.preventDefault();
-  if (j < 0 || j > 63 || (Math.abs(step) === 1 && j >> 3 !== i >> 3)) return;
+  if (j < 0 || j > 63 || (Math.abs(by) === 1 && j >> 3 !== i >> 3)) return;
   cells[i].tabIndex = -1; cells[j].tabIndex = 0; cells[j].focus();
 });
 
-$('throw').onclick = throwDie;
 $('flip').onclick = () => { turned = !turned; sel = -1; draw(); };
-$('back').onclick = e => {
-  const n = +e.target.closest('button')?.dataset.n;
-  if (n) { look = -1; want({ do: 'go', to: turns().length - n }); }
-};
-$('tape').onclick = e => {
-  const b = e.target.closest('button');
-  if (!b || !ready() || (canMove() && clock)) return;    // your seconds are running: no browsing now
-  const k = +b.dataset.k;
-  look = k === turns().length ? -1 : k;
-  sel = -1;
+$('steps').onclick = e => {
+  const b = e.target.closest('button'), n = +b?.dataset.n;
+  if (!n) return;
+  look = sel = -1; promo = '';
+  if (b.dataset.do === 'redo') { asking = 0; want({ do: 'redo', n }, alone() ? G.by[0] : colour()); }
+  else asking = asking === n ? 0 : n;                    // each undo works once, so ask first
   draw();
 };
+function undo(who) {
+  const n = asking;
+  asking = 0;
+  want({ do: 'undo', n }, who);
+  draw();
+}
 $('act1').onclick = () => {
-  if (look >= 0) { const to = look; look = -1; want({ do: 'go', to }); draw(); }
+  if (asking) undo(alone() ? 'w' : colour());
+  else if (look >= 0) { look = -1; draw(); }
   else want({ do: 'new', n: G.n });
 };
-$('act2').onclick = () => { look = -1; draw(); };
-
-$('host').onclick = async () => {
-  if (!inClaude()) return host();
-  const room = await Promise.race([claude.use('room'), new Promise(done => setTimeout(done, 4000))]);
-  const busy = room?.peers().some(p => !p.sameTab && p.presence.chess?.host && p.presence.chess.code === HOME.code);
-  busy ? begin('guest', HOME.code) : host();             // someone is hosting already: join them
+$('act2').onclick = () => { if (alone()) undo('b'); else { asking = 0; draw(); } };
+$('tape').onclick = e => {                               // look at an earlier position; the game and the clocks go on
+  const b = e.target.closest('button');
+  if (!b || !ready() || replay) return;
+  const k = +b.dataset.k;
+  look = k === view().log.length ? -1 : k;
+  sel = -1; asking = 0; promo = '';
+  draw();
 };
-$('local').onclick = () => begin('local');
+
+$('host').onclick = () => setup('host');
+$('local').onclick = () => setup('local');
 $('resume').onclick = () => { const s = read(phone()); if (s) resume(s); };
-let stopList;
-$('join').onclick = async () => {
+$('join').onclick = () => {
   $('digits').value = $('joinsay').textContent = '';
-  $('open').replaceChildren();
   show('joining');
   $('digits').focus();
-  stopList?.();
-  stopList = await openGames(codes => {
-    if (my) return;
-    $('open').replaceChildren(...codes.map(c => { const b = document.createElement('button'); b.className = 'go'; b.textContent = `Join game ${c}`; b.onclick = () => begin('guest', c); return b; }));
-  });
 };
 $('digits').oninput = e => {
   const v = e.target.value = e.target.value.replace(/\D/g, '').slice(0, 5);
-  if (v.length === 5) { e.target.blur(); $('open').replaceChildren(); begin('guest', v); }
+  if (v.length === 5) { e.target.blur(); begin('guest', v); }
   else if (my) { link?.shut(); link = my = null; $('joinsay').textContent = ''; }
 };
-$('side').onchange = e => { G = { ...G, white: e.target.value }; save(); };
 $('share').onclick = async () => {
   const url = joinUrl(my.code);
   try {
-    if (navigator.share && !inClaude()) await navigator.share({ title: 'Dice clock chess', text: 'Join my game of dice clock chess', url });
+    if (navigator.share) await navigator.share({ title: 'Clock chess', text: 'Join my chess game', url });
     else { await navigator.clipboard.writeText(url); $('share').textContent = 'Link copied'; }
   } catch (e) { if (e.name !== 'AbortError') $('waitsay').textContent = url; }
 };
@@ -1199,20 +1361,18 @@ for (const b of document.querySelectorAll('.leave')) b.onclick = leave;
 
 // ---- First screen: a host or join link, the game this tab was in, or the start
 const asked = () => location.hash.match(/^#(host|join)-(\d{5})$/) || [];
-const start = (part, code) => part === 'host' ? host(code) : begin('guest', code);
-function boot(d) {
-  const [, part, code] = asked(), here = d?.role ? d : read(tab()), old = read(phone());
-  if (here && (!code || (here.code === code && (part === 'join' || here.role === 'host')))) resume(here);
-  else if (code) old?.code === code && old.role === (part === 'host' ? 'host' : 'guest') ? resume(old) : start(part, code);
+const start = (part, code) => part === 'host' ? setup('host', code) : begin('guest', code);
+{
+  const [, part, code] = asked(), here = read(tab()), old = read(phone());
+  const on = s => { const g = s.role !== 'guest' && s.game && unpack(s.game); return s.role === 'guest' || (g && !Game.tip(g).over); };
+  if (here?.role && (!code || (here.code === code && (part === 'join' || here.role === 'host')))) resume(here);
+  else if (code) old?.code === code && old.role === (part === 'host' ? 'host' : 'guest') && on(old) ? resume(old) : start(part, code);
   else lobby();
-  if (inClaude()) claude.use('room');                    // get the room ready before anyone taps
 }
 addEventListener('hashchange', () => {
   const [, part, code] = asked();
   if (code && (code !== my?.code || (part === 'host' && my.role !== 'host'))) start(part, code);
 });
-window.claude?.hot?.snapshot?.(() => my ? { ...my, game: G && pack(G) } : {});
-if (window.claude?.hot?.ready) window.claude.hot.ready(boot); else boot(window.claude?.hot?.data);
 }
 </script>
 </body>
