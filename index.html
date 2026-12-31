@@ -6,7 +6,7 @@
      one hosts, the other joins. The script has three parts: the chess rules, the clock and the recording; the connection between
      the phones; and the screen. -->
 <title>Clock chess</title>
-<meta name="description" content="Chess for two phones with a tournament clock. Each player can undo 1, 3 or 5 moves once a game, and both phones show the pieces going back.">
+<meta name="description" content="Chess for two phones with a tournament clock. Each player can undo 1, 3 or 5 moves once a game, and has one airstrike that removes two random enemy pieces.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#c4122a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -38,7 +38,7 @@ fieldset{border:0;margin:0;padding:0}
 </head>
 <body>
 
-<!-- The six pieces. --fill and --line come from the side, white or black. -->
+<!-- The six pieces, and the drawings for undo and the airstrike. --fill and --line come from the side, white or black. -->
 <svg style="position:absolute;width:0;height:0" aria-hidden="true">
   <defs>
     <g id="foot"><path d="M12.5 43.5h23a1.5 1.5 0 0 0 1.5-1.5v-2.2a3.3 3.3 0 0 0-3.3-3.3H14.3a3.3 3.3 0 0 0-3.3 3.3V42a1.5 1.5 0 0 0 1.5 1.5z"/></g>
@@ -48,6 +48,10 @@ fieldset{border:0;margin:0;padding:0}
     <symbol id="n" viewBox="1.5 -.7 45 45"><g fill="var(--fill)" stroke="var(--edge,var(--ink))" stroke-width="2.2" stroke-linejoin="round"><path d="M20 5.5l4.2 4.7c8.8.9 13.8 8.3 13.8 18.8 0 2.8-.4 5.2-1.2 7.5H16.5c0-6.8 7-8.8 7.3-14.3-2.3 1.9-4.9 2.1-7.1 3.2-1.9 1-2.8 3-4.7 3-2.5 0-4.2-2.2-4.1-4.3.1-1.8 1.3-2.9 2.2-4.4 1.1-1.8 1.3-4.3 2.9-6.3 1-1.3 2.7-2.2 4.9-3z"/><use href="#foot"/></g><circle cx="17.8" cy="16" r="1.9" fill="var(--line)"/><path d="M28.5 15c3.8 3.2 5.2 8 5 14.5" fill="none" stroke="var(--line)" stroke-width="2.2" stroke-linecap="round"/></symbol>
     <symbol id="q" viewBox="1.5 -.7 45 45"><g fill="var(--fill)" stroke="var(--edge,var(--ink))" stroke-width="2.2" stroke-linejoin="round"><path d="M7 15.5l7.3 8-1.3-13.5 6.7 11.5L24 8.5l4.3 13L35 10l-1.3 13.5 7.3-8-5.3 17.5 1.3 3.5H11l1.3-3.5z"/><circle cx="6.7" cy="13.3" r="2.7"/><circle cx="13" cy="8.5" r="2.7"/><circle cx="24" cy="6.5" r="2.7"/><circle cx="35" cy="8.5" r="2.7"/><circle cx="41.3" cy="13.3" r="2.7"/><use href="#foot"/></g><path d="M13.3 32c6.5-2.3 14.9-2.3 21.4 0" fill="none" stroke="var(--line)" stroke-width="2.2"/></symbol>
     <symbol id="k" viewBox="1.5 -.7 45 45"><path d="M24 3v11M19.3 7h9.4" fill="none" stroke="var(--edge,var(--ink))" stroke-width="6.4" stroke-linecap="round"/><path d="M24 3v11M19.3 7h9.4" fill="none" stroke="var(--fill)" stroke-width="2.2" stroke-linecap="round"/><g fill="var(--fill)" stroke="var(--edge,var(--ink))" stroke-width="2.2" stroke-linejoin="round"><path d="M24 17.5c1.6-4.3 5-6 8.5-5.7 4.6.4 7.8 4.1 7.3 8.9-.5 4.9-4.3 7.8-4.8 12.3l1 3.5H12l1-3.5c-.5-4.5-4.3-7.4-4.8-12.3-.5-4.8 2.7-8.5 7.3-8.9 3.5-.3 6.9 1.4 8.5 5.7z"/><use href="#foot"/></g><path d="M24 18v11.5M13.8 32c6-2.3 14.4-2.3 20.4 0" fill="none" stroke="var(--line)" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="plane" viewBox="0 0 48 48"><path d="M24 2.5c2.1 0 3.5 3 3.5 6.8v8.2L45 28.6v5l-17.5-4.8v8.4l5.3 4.3v3.7L24 42.8l-8.8 2.4v-3.7l5.3-4.3v-8.4L3 33.6v-5l17.5-11.1V9.3c0-3.8 1.4-6.8 3.5-6.8z" fill="var(--fill,currentColor)" stroke="var(--edge,none)" stroke-width="2.2" stroke-linejoin="round"/></symbol>
+    <symbol id="turn" viewBox="0 0 48 48"><path d="M8.5 6v11.5H20M9.5 17A17 17 0 1 1 7.3 28" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="ring" viewBox="0 0 48 48"><g fill="none" stroke-linecap="round"><path d="M24 9a15 15 0 1 0 .01 0M24 2v12M24 34v12M2 24h12M34 24h12" stroke="#fff" stroke-width="7"/><path d="M24 9a15 15 0 1 0 .01 0M24 2v12M24 34v12M2 24h12M34 24h12" stroke="var(--red)" stroke-width="3.5"/></g></symbol>
+    <symbol id="blast" viewBox="-24 -24 48 48"><path d="M0-24l5 12 11-8-3 13 11 1-10 7 7 10-13-2-1 13-7-11-9 9 0-13-13 1 9-9-10-7 13-3-5-12 11 7z" fill="var(--sun)" stroke="var(--red)" stroke-width="2.5" stroke-linejoin="round"/><path d="M0-10l3 6 6-1-4 5 4 6-7-1-3 6-3-6-7 0 4-5-3-6 7 1z" fill="#fff"/></symbol>
   </defs>
 </svg>
 <main>
@@ -68,7 +72,7 @@ fieldset{border:0;margin:0;padding:0}
 <section id="lobby" hidden>
   <div class="poster">
     <h1>Clock chess</h1>
-    <p>Two phones, one tournament clock, and a few chances to take a move back.</p>
+    <p>Two phones, one tournament clock, a few undos and one airstrike each.</p>
     <svg viewBox="16 4 308 286" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
       <path d="M298 150L1700 1000H160V290z" fill="#a90e23"/>
       <path d="M42 146a16 16 0 0 1 16-16h224a16 16 0 0 1 16 16v180H42z" fill="#8c0a1b"/>
@@ -160,13 +164,19 @@ fieldset{border:0;margin:0;padding:0}
 
 <style>
 #game{container-type:size;position:relative;overflow:hidden}
-.table{--s:min(100vw,100vh - 272px);height:100%;display:grid;grid-template:44px auto minmax(92px,120px) 77px 50px/min(100%,max(var(--s),440px));justify-content:center;align-content:space-between;padding-bottom:6px}
+.table{--s:min(100vw,100vh - 272px);height:100%;display:grid;grid-template:minmax(44px,60px) auto minmax(92px,120px) 77px 50px/min(100%,max(var(--s),440px));justify-content:center;align-content:space-between;padding-bottom:6px}
 @supports (width:1cqw){.table{--s:min(100cqw,100cqh - 272px)}}
 .table header{display:flex;align-items:center}
-.table header p{flex:1;text-align:center;font-weight:700}
-.table header i{display:inline-block;width:10px;height:10px;margin-right:8px;border-radius:50%;border:2px solid #fff}
-.table header i.on{background:#fff}
-#board{justify-self:center;position:relative;width:var(--s);height:var(--s);display:grid;grid-template:repeat(8,minmax(0,1fr))/repeat(8,minmax(0,1fr));touch-action:none;--edge:var(--ink)}
+.table header div{flex:1;display:grid;justify-items:center;gap:3px;font-weight:700;line-height:1.2;white-space:nowrap}
+#lamp{display:inline-block;width:10px;height:10px;margin-right:8px;border-radius:50%;border:2px solid #fff}
+#lamp.on{background:#fff}
+#who.used{display:block;padding:0 9px;background:var(--sun);color:var(--ink)}
+#mini{display:flex;align-items:center;gap:7px;height:21px;padding:0 10px;background:var(--bg);color:var(--fg);line-height:1;font-variant-numeric:tabular-nums}
+#mini i{width:15px;height:15px;border:2px solid;border-radius:50%;background:linear-gradient(currentColor,currentColor) 50% 0/2px 6px no-repeat,linear-gradient(currentColor,currentColor) 100% 50%/6px 2px no-repeat}
+#mini.held i{width:9px;height:12px;border:solid;border-width:0 3px;border-radius:0;background:none}
+#mini.low{color:var(--red)}#mini.b.low{color:var(--sun)}
+#mini:not([hidden])+p{font-size:14px;line-height:16px}
+#board{justify-self:center;position:relative;z-index:1;width:var(--s);height:var(--s);display:grid;grid-template:repeat(8,minmax(0,1fr))/repeat(8,minmax(0,1fr));touch-action:none;--edge:var(--ink)}
 .sq{position:relative;background:var(--light)}
 .sq.d{background:var(--dark)}
 .sq.last{background:#ffe08a}.sq.d.last{background:#f5bd45}
@@ -181,6 +191,17 @@ fieldset{border:0;margin:0;padding:0}
 .sq .lift,.sq.fly .pc{z-index:3}
 .sq.aim{box-shadow:inset 0 0 0 4px var(--ink)}
 #arrow{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;fill:var(--red);stroke:#fff;stroke-width:.035;stroke-linejoin:round}
+#lost{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+#sky{position:absolute;inset:0;z-index:5;pointer-events:none}
+#sky svg{position:absolute;overflow:visible}
+#news{position:absolute;inset:0;z-index:6;display:grid;align-items:center;background:rgba(33,8,14,.55);animation:.15s fade}
+#news div{display:flex;align-items:center;gap:calc(var(--s)/28);padding:calc(var(--s)/20) calc(var(--s)/22);background:var(--bg);color:var(--fg);border-block:7px solid var(--sun);animation:.25s band}
+#news svg{flex:none;width:calc(var(--s)/5);height:calc(var(--s)/5);--fill:currentColor}
+#news text{font:800 19px/1 Rubik,system-ui,sans-serif;fill:currentColor;text-anchor:middle}
+#news b{display:block;font-size:calc(var(--s)/13);line-height:1.02}
+#news span{display:block;margin-top:6px;font-size:max(15px,calc(var(--s)/23));line-height:1.25}
+@keyframes fade{from{opacity:0}}
+@keyframes band{from{clip-path:inset(50% 0)}to{clip-path:inset(0)}}
 #promo{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);z-index:4;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px;background:var(--red);width:62%}
 #promo button{aspect-ratio:1;background:var(--light);padding:8%}
 #panel{container-type:inline-size;display:grid}
@@ -189,11 +210,13 @@ fieldset{border:0;margin:0;padding:0}
 .face b{font-size:17px}
 .face small{font-size:15px;text-align:right}
 .face span{grid-column:1/-1;font-weight:800;font-size:clamp(34px,13cqi,58px);line-height:1;letter-spacing:-.015em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.face.long span{font-size:clamp(28px,10.5cqi,47px)}
 .face:not(.on) :is(b,span){opacity:.5}
 .face.on::after{content:"";position:absolute;inset:auto 0 0;height:7px;background:var(--sun)}
 .face.low.on span{color:var(--red)}.b.face.low.on span{color:var(--sun)}
 #say{display:flex;align-items:center;gap:14px;padding:6px 14px;background:var(--bg);color:var(--fg)}
 #say p{flex:1}
+@container (min-width:350px){#sub{white-space:pre-line}}
 #king{flex:none;width:60px;height:60px;--edge:var(--fg)}
 #title{display:block;font-size:clamp(20px,6.4cqi,26px)}
 #sub{display:block;margin-top:4px;line-height:1.3}
@@ -201,23 +224,29 @@ fieldset{border:0;margin:0;padding:0}
 #acts button{min-height:42px;padding:4px 14px;background:var(--red);color:#fff;font-weight:700;line-height:1.15}
 #acts button:disabled{opacity:.4}
 #acts button+button:not(.even){background:none;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
-#steps{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:7px 12px 5px}
+#steps{display:grid;grid-template-columns:1fr 1fr auto;gap:14px;padding:7px 12px 5px}
 #steps div{display:grid;grid-template:auto 1fr/repeat(3,1fr);gap:4px}
 #steps span{grid-column:1/-1;font-weight:700;font-size:15px;line-height:1}
-#steps button{background:#fff;color:var(--ink);font-weight:800;font-size:20px;line-height:1}
+#steps button{position:relative;background:#fff;color:var(--ink);font-weight:800;font-size:20px;line-height:1}
+#steps button::before{content:"";position:absolute;inset:-18px -2px -4px}
 #steps button:disabled{background:var(--deep);color:#fff;opacity:.55}
-#steps button.spent{position:relative;background:none;opacity:1;color:#f3a9a4;box-shadow:inset 0 0 0 2px var(--deep)}
+#steps button.spent{background:none;opacity:1;color:#f3a9a4;box-shadow:inset 0 0 0 2px var(--deep)}
 #steps button.spent::after{content:"";position:absolute;inset:calc(50% - 1.5px) 22%;height:3px;background:currentColor;transform:rotate(-24deg)}
 #steps button.asked{background:var(--sun)}
+#steps .air{grid-template-columns:minmax(66px,1fr)}
+#steps svg{display:block;width:34px;height:34px;margin:auto}
 #tape{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;padding:3px 12px 0}
 #tape::-webkit-scrollbar{display:none}
 #tape button{flex:none;display:flex;align-items:center;gap:3px;height:44px;padding:0 10px 0 5px;background:var(--bg);color:var(--fg);--edge:var(--fg);font-weight:700}
 #tape svg{width:25px;height:25px}
 #tape .word{padding:0 12px}
+#tape .air{background:var(--sun);color:var(--ink);--edge:var(--ink)}
 #tape .gone{opacity:.42}
 #tape .at{box-shadow:inset 0 -5px 0 var(--sun)}
+#tape .air.at{box-shadow:inset 0 -5px 0 var(--ink)}
 @container (max-width:419px){#king{display:none}}
-@container (max-height:620px){.table{--s:min(100cqw,100cqh - 230px);grid-template-rows:38px auto 84px 52px 46px}.table .icon{height:38px}#title{font-size:19px}#sub{margin-top:2px;font-size:15px;line-height:1.25}#acts{gap:4px}#acts button{min-height:35px}#steps{padding:4px 12px;gap:12px}#steps div{grid-template:1fr/auto repeat(3,1fr);align-items:stretch}#steps span{grid-column:auto;align-self:center;padding-right:4px}#tape button{height:41px}}
+@container (max-height:620px){.table{--s:min(100cqw,100cqh - 232px);grid-template-rows:38px auto 84px 54px 46px}.table .icon{height:38px}#mini{height:19px;font-size:15px}#mini:not([hidden])+p{font-size:13px;line-height:15px}#title{font-size:19px}#sub{margin-top:2px;font-size:15px;line-height:1.25}#acts{gap:4px}#acts button{min-height:35px}#steps{padding:4px 12px 3px;gap:12px}#steps div{gap:3px 4px}#steps span{font-size:13px}#steps svg{width:28px;height:28px}#tape button{height:41px}}
+@container (max-width:359px){#steps{gap:9px;padding-inline:8px}#steps .air{grid-template-columns:60px}#say{gap:10px}#acts{min-width:80px}}
 @container (min-aspect-ratio:11/10){.table{--s:min(100cqh - 32px,100cqw - 372px);grid-template:44px minmax(110px,140px) 72px 1fr/var(--s) minmax(300px,380px);column-gap:24px;row-gap:12px;align-content:center;padding:16px;height:100%;max-height:calc(var(--s) + 32px);margin:auto 0}
   #board{grid-row:1/-1}#tape{flex-wrap:wrap;align-content:flex-start;overflow:hidden auto;padding:0}#steps{padding:0}}
 </style>
@@ -225,10 +254,10 @@ fieldset{border:0;margin:0;padding:0}
   <div class="table">
     <header>
       <button class="icon leave" aria-label="Leave the game"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
-      <p><i id="lamp"></i><span id="who"></span></p>
+      <div><p id="mini" hidden><i></i><span></span></p><p><i id="lamp"></i><span id="who"></span></p></div>
       <button class="icon" id="flip" aria-label="Turn the board round"><svg viewBox="0 0 24 24"><path d="M8 20V5M3.5 9.5L8 5l4.5 4.5M16 4v15M11.5 14.5L16 19l4.5-4.5"/></svg></button>
     </header>
-    <div id="board" role="group" aria-label="Chess board"><svg id="arrow" viewBox="0 0 8 8" aria-hidden="true"></svg><div id="promo" role="group" aria-label="Turn the pawn into" hidden></div></div>
+    <div id="board" role="group" aria-label="Chess board"><svg id="lost" viewBox="0 0 8 8" aria-hidden="true"></svg><svg id="arrow" viewBox="0 0 8 8" aria-hidden="true"></svg><div id="sky" aria-hidden="true"></div><div id="news" hidden></div><div id="promo" role="group" aria-label="Turn the pawn into" hidden></div></div>
     <div id="panel">
       <div id="clocks">
         <div id="face-w"><b>White</b><small></small><span></span></div>
@@ -243,6 +272,7 @@ fieldset{border:0;margin:0;padding:0}
     <div id="steps">
       <div role="group" aria-label="Undo"><span>Undo</span><button data-do="undo" data-n="1">1</button><button data-do="undo" data-n="3">3</button><button data-do="undo" data-n="5">5</button></div>
       <div role="group" aria-label="Redo"><span>Redo</span><button data-do="redo" data-n="1">1</button><button data-do="redo" data-n="3">3</button><button data-do="redo" data-n="5">5</button></div>
+      <div class="air" role="group" aria-label="Airstrike"><span>Airstrike</span><button data-do="strike"><svg aria-hidden="true"><use href="#plane"/></svg></button></div>
     </div>
     <div id="tape" role="group" aria-label="Recorded moves"></div>
   </div>
@@ -256,6 +286,7 @@ fieldset{border:0;margin:0;padding:0}
    Squares run 0 (a8) to 63 (h1). Capital letters are White's pieces.
    A recorded move is a short string: the move, then what that player's clock showed after it, in tenths of a second.
    "e2e4/9000" is e2 to e4 with 15 minutes left. "e7e8q/412" promotes to a queen with 41.2 seconds left.
+   "*d7f6/9000" is an airstrike that removed the pieces on d7 and f6.
    Games without a clock leave the time out. */
 const Rules = (() => {
   const side = p => !p ? '' : p < 'a' ? 'w' : 'b';
@@ -354,8 +385,26 @@ const Rules = (() => {
   const fill = s => ({ ...s, key: s.b.map(p => p || '-').join('') + s.t + s.c + s.ep, check: inCheck(s), moves: legal(s), over: '', win: '' });
   const start = fill({ b: [...'rnbqkbnrpppppppp', ...Array(32).fill(''), ...'PPPPPPPPRNBQKBNR'], t: 'w', c: 'KQkq', ep: -1, h: 0 });
 
+  // The airstrike is not ordinary chess. It takes the place of a move: two of the other side's pieces go, or the last one, never the king.
+  // This lists every strike that is possible. A king has to be safe after its side has moved, so nobody strikes while in check,
+  // and pieces that stand between an attacker and the striker's own king are only hit together with that attacker.
+  function strikes(s) {
+    if (s.check || s.over) return [];
+    const foe = other(s.t), all = s.b.map((p, i) => side(p) === foe && p.toLowerCase() !== 'k' ? i : -1).filter(i => i >= 0);
+    const sets = all.length === 1 ? [all] : all.flatMap((i, n) => all.slice(n + 1).map(j => [i, j]));
+    return sets.filter(hit => !inCheck({ b: s.b.map((p, i) => hit.includes(i) ? '' : p) }, s.t)).map(hit => '*' + hit.map(name).join(''));
+  }
+  function bomb(s, hit) {
+    const lost = hit.map(i => homes[i] || '').join('');
+    return { b: s.b.map((p, i) => hit.includes(i) ? '' : p), t: other(s.t), c: [...s.c].filter(r => !lost.includes(r)).join(''), ep: -1, h: 0 };
+  }
+
   // The position after one more move. `past` is every position so far. The extra facts say what moved, for the screen.
   function next(past, m) {
+    if (m[0] === '*') {
+      const s = past[past.length - 1], hit = m.slice(1).match(/../g).map(square);
+      return Object.assign(settle(past, fill(bomb(s, hit))), { from: -1, to: -1, piece: '', promo: '', took: '', tookAt: -1, rook: null, hits: hit.map(sq => ({ sq, piece: s.b[sq] })) });
+    }
     const s = past[past.length - 1], f = square(m), t = square(m.slice(2)), p = s.b[f], k = p.toLowerCase();
     const passed = k === 'p' && t === s.ep, tookAt = passed ? t + (s.t === 'w' ? 8 : -8) : t;
     const castled = k === 'k' && Math.abs(t - f) === 2;
@@ -370,7 +419,7 @@ const Rules = (() => {
     return Object.assign(n, { over, moves: over ? [] : n.moves });
   }
 
-  return { side, other, name, square, legal, play, inCheck, start, next, fill };
+  return { side, other, name, square, legal, play, inCheck, strikes, start, next, fill };
 })();
 
 /* The game itself: what is recorded and what a player may ask for.
@@ -378,7 +427,7 @@ const Rules = (() => {
    `cut` holds the moves that were undone, until a new move replaces them, and `by` says who undid each of them.
    `used` and `run` are the clock of the turn in progress: time already used, and since when it has been running (0 = stopped). */
 const Game = (() => {
-  const V = 2;                                            // the first version had a die; the two cannot play each other
+  const V = 3;                                            // 1 had a die, 2 had no airstrike; different versions cannot play each other
   // The clocks of the big tournaments, in seconds. `add` comes after every move.
   // The World Championship match gives nothing extra for the first 40 moves, then `more`, and only then `add`.
   const CLOCKS = {
@@ -396,6 +445,9 @@ const Game = (() => {
   const timed = g => CLOCKS[g.clock].start > 0;
   const move = t => t.split('/')[0];
   const turn = g => g.log.length % 2 ? 'b' : 'w';
+  const strike = t => t[0] === '*';
+  const struck = (g, who) => g.log.some((t, i) => strike(t) && (i % 2 ? 'b' : 'w') === who);      // has this player used the airstrike?
+  const wall = g => g.log.reduce((at, t, i) => strike(t) ? i + 1 : at, 0);                       // nothing up to the last airstrike can be undone
 
   // Positions for a log: [start, after move 1, after move 2, ...]. Works out only what is new. An illegal move throws an error.
   const done = [], line = [Rules.start];
@@ -406,7 +458,8 @@ const Game = (() => {
       done.length = same;
       line.length = same + 1;
       for (const m of log.slice(same).map(move)) {
-        if (!line[line.length - 1].moves.includes(m)) throw Error('illegal move');
+        const p = line[line.length - 1];
+        if (!(strike(m) ? Rules.strikes(p) : p.moves).includes(m)) throw Error('illegal move');
         line.push(Rules.next(line, m));
         done.push(m);
       }
@@ -440,7 +493,8 @@ const Game = (() => {
   // ---- Undo and redo. Both count the player's own moves, together with the replies.
   function back(g, who, n) {                              // how long the log is after this undo, or -1 when it is not possible
     if (!STEPS.includes(n) || g.spent[who].includes(n)) return -1;
-    return Math.max(-1, g.log.length - 2 * n + (turn(g) === who ? 0 : 1));
+    const to = g.log.length - 2 * n + (turn(g) === who ? 0 : 1);
+    return to < wall(g) ? -1 : to;
   }
   function forth(g, who, n) {                             // how many recorded moves this redo puts back, 0 when it is not possible
     let own = 0;                                          // only the player who undid them can put them back
@@ -448,9 +502,11 @@ const Game = (() => {
     return STEPS.includes(n) && Math.ceil(own / 2) >= n ? Math.min(2 * n, own) : 0;
   }
 
+  const canStrike = (g, who) => { const p = tip(g); return who === p.t && !p.over && !struck(g, who) && Rules.strikes(p).length > 0; };
+
   // A player's request. Returns the new game, or null when the request is not allowed or no longer makes sense.
-  // The new game's clock is stopped; whoever keeps the game starts it.
-  function ask(g, who, a, now) {
+  // The new game's clock is stopped; whoever keeps the game starts it. An airstrike is aimed here, by chance, never by the player.
+  function ask(g, who, a, now, random = Math.random) {
     const p = tip(g), n = g.log.length, mine = who === p.t && !p.over;
     if (a.do === 'new') return p.over && a.n === g.n ? { ...fresh(g.white === 'host' ? 'guest' : 'host', g.clock, g.n + 1), id: g.id + 1 } : null;
     if (a.id !== g.id) return null;                       // about a position that has changed since
@@ -458,9 +514,10 @@ const Game = (() => {
     const flag = () => to({ out: true, cut: [], by: '' });
     const had = timed(g) ? bank(g)[who] : 0, here = had - gone(g, now);
     switch (a.do) {
-      case 'move': {
-        if (!mine || !p.moves.includes(a.m)) return null;
-        let turn = a.m;
+      case 'move': case 'strike': {
+        const air = a.do === 'strike' && canStrike(g, who) ? Rules.strikes(p) : [];
+        if (!mine || !(a.do === 'strike' ? air.length : p.moves.includes(a.m))) return null;
+        let turn = air.length ? air[Math.floor(random() * air.length)] : a.m;
         if (timed(g)) {                                   // the player's own phone knows best how long the move took, within reason
           const left = Math.min(had, Number.isFinite(a.left) ? Math.min(a.left, here + LAG) : here);
           if (left <= 0) return flag();
@@ -488,8 +545,9 @@ const Game = (() => {
       const { v, n, white, clock, log, cut, by, spent: { w, b }, out, used, run, id, note } = g;
       const count = x => Number.isSafeInteger(x) && x >= 0, text = (x, shape) => typeof x === 'string' && shape.test(x);
       if (v !== V || !count(n) || !count(id) || !['host', 'guest'].includes(white) || !Object.hasOwn(CLOCKS, clock)) return null;
-      const shape = CLOCKS[clock].start ? /^[a-h][1-8][a-h][1-8][qrbn]?\/[1-9]\d{0,6}$/ : /^[a-h][1-8][a-h][1-8][qrbn]?$/;
+      const shape = CLOCKS[clock].start ? /^([a-h][1-8][a-h][1-8][qrbn]?|\*([a-h][1-8]){1,2})\/[1-9]\d{0,6}$/ : /^([a-h][1-8][a-h][1-8][qrbn]?|\*([a-h][1-8]){1,2})$/;
       if (![log, cut].every(l => Array.isArray(l) && l.length < 1500 && l.every(t => text(t, shape)))) return null;
+      if (cut.some(strike) || [0, 1].some(k => log.filter((t, i) => strike(t) && i % 2 === k).length > 1)) return null;      // one each, never undone
       if (!text(by, /^[wb]*$/) || by.length !== cut.length || !text(note, /^([wb][+-][135])?$/)) return null;
       if (![w, b].every(s => text(s, /^[135]{0,3}$/) && new Set(s).size === s.length)) return null;
       if (typeof out !== 'boolean' || (out && !(CLOCKS[clock].start && log.length)) || !(used >= 0 && used < 1e9) || !(run >= 0 && run < 1e15)) return null;
@@ -497,7 +555,7 @@ const Game = (() => {
       return { v, n, white, clock, log, cut, by, spent: { w, b }, out, used, run, id, note };
     } catch { return null; }
   }
-  return { V, LAG, STEPS, fresh, timed, move, positions, tip, clocks, gone, back, forth, ask, read };
+  return { V, LAG, STEPS, fresh, timed, move, strike, struck, positions, tip, clocks, gone, back, forth, canStrike, ask, read };
 })();
 </script>
 
@@ -781,13 +839,17 @@ const TROUBLE = {
   moved: 'This game is now open in another window.',
   old: 'One phone has another version of the game open. Reload the page on both phones.'
 };
-const STEP = 1300;                                       // how long each move takes to go back, or to come again
+// How long things take on the screen, in milliseconds. The clocks wait for them.
+const INTRO = 2200;                                      // the announcement that somebody used a button
+const STEP = 1300;                                       // each move that goes back, or comes again
+const RAID = 2100;                                       // the plane over the board
+const LOSS = 1000;                                       // a look at what it hit, before the next clock starts
 
 let my = null, G = null, link = null, linked = false;    // this phone's part, the game, the line to the other phone
 let guess = null;                                        // guest only: the game with our own move in it, until the host has answered
-let look = -1, asking = 0;                               // the recorded move being looked at; the undo button waiting for a yes
+let look = -1, asking = 0;                               // the recorded move being looked at; the button waiting for a yes: 1, 3 or 5 to undo, or 'strike'
 let sel = -1, drag = null, promo = '', dropped = false;  // the move being made; dropped: the piece is already where it lands
-let shown = null, replay = null, rest = 0;               // the moves on the board; moves being undone or redone right now, and until when
+let shown = null, replay = null, rest = 0, news = 0;     // the moves on the board; what is being shown right now, until when; until when the losses are listed
 let plan = null, timer = 0, ticked = 0, saved = 0, flagged = false, turned = false, taped = '', trouble = '';
 
 // A game as text for the other phone or for storage. Clock times are sent as "used so far", since two phones never agree on the time of day.
@@ -796,8 +858,8 @@ function pack(g) {
   return { ...g, log: g.log.join(' '), cut: g.cut.join(' '), used: Math.round(Game.gone(g, t)), run: g.run ? Math.max(0, g.run - t) : -1 };
 }
 function unpack(g, live) {                               // live: the clock is running on the other phone
-  const split = s => s ? s.split(' ') : [];
-  try { return Game.read({ ...g, log: split(g.log), cut: split(g.cut), run: live && g.run >= 0 ? Date.now() + g.run : 0 }); } catch { return null; }
+  const split = s => s ? s.split(' ') : [];              // a game saved before there were airstrikes can go on
+  try { return Game.read({ ...g, v: g.v === 2 && !live ? Game.V : g.v, log: split(g.log), cut: split(g.cut), run: live && g.run >= 0 ? Date.now() + g.run : 0 }); } catch { return null; }
 }
 
 // ---- What this phone may do now
@@ -818,7 +880,7 @@ function want(a, who = colour()) {
 }
 function commit(g) {
   if (!g) return false;
-  rest = g.note ? Date.now() + STEP * Math.abs(g.log.length - G.log.length) : 0;    // the clocks wait until the pieces are back
+  rest = Date.now() + film({ n: G.n, log: G.log.map(Game.move) }, g).reduce((t, s) => t + s.time, 0);
   G = g;
   pace();
   save();
@@ -854,12 +916,16 @@ function hear(d) {                                       // a message from the o
 function up(on) {                                        // the other phone came or went
   linked = on;
   if (on) trouble = '';
+  const seen = Math.max(G?.run || 0, Date.now() - link.quiet());     // time after its last sign of life does not count
   if (my.role === 'host') {
-    pace(Math.max(G.run, Date.now() - link.quiet()));    // time after its last sign of life does not count
+    pace(seen);
     if (on && $('game').hidden) enter();
     if (on) tell();
     save();
-  } else guess = null;
+  } else {
+    guess = null;
+    if (!on && G?.run) G = { ...G, used: Game.gone(G, seen), run: 0 };          // the host stops the clocks as well
+  }
   changed();
 }
 function say(what) {
@@ -906,7 +972,7 @@ function begin(role, code = '', game = null, me = digits(12), road = 0) {
   G = game;
   guess = drag = shown = null;
   look = sel = -1;
-  asking = rest = ticked = 0;
+  asking = rest = news = ticked = 0;
   linked = dropped = flagged = turned = false;
   promo = taped = trouble = '';
   save();
@@ -997,8 +1063,10 @@ function tick() {
     tell();
   }
   ticked = now;
+  if (news && now > news) { news = 0; panel(); }
+  mini(now);
   if (!$('clocks').hidden) faces(now);
-  else if (look >= 0) put($('sub'), times(now));
+  else if (look >= 0) put($('sub'), looked());
   if (replay || guess || !G.run) return;
   const who = tip().t, left = Game.clocks(G, now)[who], own = alone() || who === colour();
   if (keeper) {
@@ -1015,18 +1083,38 @@ function digital(ms) {                                     // 1:59:59, 14:32, an
 const times = now => { const g = view(), t = Game.clocks(g, now); return Game.timed(g) ? `White ${digital(t.w)}, Black ${digital(t.b)}` : ''; };
 const put = (el, text) => { if (el.textContent !== text) el.textContent = text; };
 function faces(now) {                                    // the two clock faces under the board
-  const g = view(), t = Game.clocks(g, now), p = tip();
+  const g = view(), t = Game.clocks(g, now), p = tip(), long = Math.max(t.w, t.b) >= 36e5;
   for (const s of ['w', 'b']) {
-    const el = $('face-' + s), on = p.t === s, look = `face ${s}${on ? ' on' : ''}${t[s] < 20000 ? ' low' : ''}`;
+    const el = $('face-' + s), on = p.t === s, look = `face ${s}${on ? ' on' : ''}${t[s] < 20000 ? ' low' : ''}${long ? ' long' : ''}`;
     if (el.className !== look) el.className = look;
     put(el.children[1], !on ? '' : p.check ? 'In check' : !g.log.length && (alone() || you(s)) ? 'Move to start' : you(s) ? 'Your move' : 'To move');
     put(el.children[2], digital(t[s]));
   }
 }
 
+function mini(now) {                                     // the running clock once more, small, at the top, where no message covers it
+  const g = view(), p = tip(), el = $('mini');
+  el.hidden = !Game.timed(g) || !!p.over;
+  if (el.hidden) return;
+  const left = Game.clocks(g, now)[p.t], look = p.t + (left < 20000 ? ' low' : '') + (!g.run || g.run > now ? ' held' : '');
+  if (el.className !== look) el.className = look;
+  put(el.lastElementChild, `${whose(p.t)} move ${digital(left)}`);
+}
+
 // ---- Words in place of the clocks
 const moves = n => `${n} ${n === 1 ? 'move' : 'moves'}`;
 const you = s => !alone() && s === colour();
+const name = s => you(s) ? 'You' : SIDE[s], whose = s => you(s) ? 'Your' : SIDE[s] + '\u2019s';
+const spots = hits => hits.map(h => `${PIECE[h.piece.toLowerCase()]} on ${Rules.name(h.sq)}`).join(', ').replace(/^./, c => c.toUpperCase());
+const looked = () => {                                   // about the recorded move being looked at
+  const g = view(), p = Game.positions([...g.log, ...g.cut])[look];
+  return p?.hits ? spots(p.hits) + '.' : times(Date.now());
+};
+function used(g) {                                       // the button that was used last, until it is old news
+  if (g.note) return `${name(g.note[0])} used ${g.note[1] === '-' ? 'Undo' : 'Redo'}\u00a0${g.note[2]}`;
+  const n = g.log.length, i = [n - 1, n - 2].find(i => i >= 0 && Game.strike(g.log[i]));
+  return i === undefined ? '' : `${name(i % 2 ? 'b' : 'w')} used the airstrike`;
+}
 function words() {
   const g = view(), p = tip();
   if (!ready()) {
@@ -1035,14 +1123,23 @@ function words() {
       : my.role === 'host' ? { t: 'Waiting for the other phone', s: `${still} They can join again with code ${my.code}.` }
       : { t: 'Reconnecting', s: `${still} The game carries on when the host phone answers.` };
   }
-  if (replay) return { side: replay.who, t: you(replay.who) ? `You ${replay.sign === '-' ? 'undo' : 'redo'} ${moves(replay.n)}` : `${SIDE[replay.who]} ${replay.sign === '-' ? 'undoes' : 'redoes'} ${moves(replay.n)}`, s: replay.say };
+  if (replay) return replay.say || (Game.timed(g) ? null : { side: replay.who, t: used(g), s: '' });
+  if (asking === 'strike') {
+    const s = p.t, foe = Rules.other(s), some = p.b.filter(x => Rules.side(x) === foe).length > 2;
+    return p.check ? { side: s, t: 'Not while in check', s: `${whose(s)} king has to get out of check first. The airstrike stays.`, acts: ['OK'] }
+      : { side: s, t: alone() ? `${whose(s)} airstrike?` : 'Use your airstrike?', s: `${some ? '2 random' : 'The last'} ${SIDE[foe].toLowerCase()} ${some ? 'pieces go' : 'piece goes'}.\nIt takes ${alone() ? 'the' : 'your'} turn. No undo.`, acts: ['Strike', 'Cancel'] };
+  }
   if (asking) {
     const last = asking === 1 ? 'last move' : `last ${asking} moves`;
     return alone() ? { side: 'b', t: `Whose ${last}?`, s: 'The replies go back too.', acts: ['White', 'Black'], off: ['w', 'b'].map(s => Game.back(G, s, asking) < 0), even: true }
       : { side: colour(), t: `Undo your ${last}?`, s: `${asking > 1 ? 'The replies go back too. ' : p.t === colour() ? 'The reply goes back too. ' : ''}You can do this once a game.`, acts: ['Undo', 'Cancel'] };
   }
-  if (look >= 0) return { side: look % 2 ? 'w' : 'b', t: look ? `${SIDE[look % 2 ? 'w' : 'b']}, move ${Math.ceil(look / 2)}` : 'The start', s: times(Date.now()), acts: ['Back to now'], quiet: true };
+  if (look >= 0) {
+    const s = look % 2 ? 'w' : 'b', air = Game.positions([...g.log, ...g.cut])[look].hits;
+    return { side: s, t: !look ? 'The start' : air ? `${whose(s)} airstrike, move ${Math.ceil(look / 2)}` : `${SIDE[s]}, move ${Math.ceil(look / 2)}`, s: looked(), acts: ['Back to now'], quiet: true };
+  }
   if (p.over) return { side: p.win || p.t, king: p.win, t: ending(p), s: undoers().some(s => Game.STEPS.some(n => Game.back(G, s, n) >= 0)) ? 'Use Undo to try another line.' : '', acts: ['New game'] };
+  if (news) return loss(p.hits);
   if (!Game.timed(g)) return { side: p.t, t: you(p.t) ? 'Your move' : `${SIDE[p.t]} to move`, s: p.check ? 'In check' : '' };
   return null;                                           // the clocks
 }
@@ -1050,6 +1147,10 @@ function ending(p) {
   const won = you(p.win) ? 'You\u00a0win.' : `${SIDE[p.win]}\u00a0wins.`;
   return { mate: 'Checkmate. ' + won, time: p.win ? 'Out of time. ' + won : `A draw. ${SIDE[p.t]} is out of time, but a lone king cannot win.`, stale: 'Stalemate. A draw.', bare: 'A draw. Too few pieces to mate.',
     three: 'A draw. Same position three times.', fifty: 'A draw. 50 moves with no capture or pawn move.' }[p.over];
+}
+function loss(hits) {                                    // what an airstrike hit
+  const s = Rules.side(hits[0].piece);
+  return { side: s, t: `${name(s)} ${you(s) ? 'lose' : 'loses'} ${hits.length === 1 ? '1 piece' : hits.length + ' pieces'}`, s: spots(hits) + '.\nAn airstrike can\u2019t be undone.' };
 }
 const undoers = () => alone() ? ['w', 'b'] : [colour()];
 function panel() {
@@ -1070,8 +1171,12 @@ function panel() {
       b.className = w.even ? 'even' : '';
     }
   } else faces(Date.now());
-  put($('live'), w ? `${w.t}${/[.?]$/.test(w.t) ? '' : '.'} ${w.quiet ? '' : w.s}` : `${you(p.t) ? 'Your move' : SIDE[p.t] + ' to move'}${p.check ? ', in check' : ''}.`);
-  for (const b of $('steps').querySelectorAll('button')) {
+  put($('live'), replay?.big ? replay.big.join('. ') : w ? `${w.t}${/[.?]$/.test(w.t) ? '' : '.'} ${w.quiet ? '' : w.s}` : `${you(p.t) ? 'Your move' : SIDE[p.t] + ' to move'}${p.check ? ', in check' : ''}.`);
+  const s = alone() ? p.t : colour(), air = $('steps').querySelector('[data-do=strike]'), out = Game.struck(G, s);
+  air.disabled = !ready() || !!replay || !!guess || !(Game.canStrike(G, s) || (p.check && !out && s === p.t && !p.over));     // in check it says why not
+  air.className = out ? 'spent' : asking === 'strike' ? 'asked' : '';
+  air.setAttribute('aria-label', 'Airstrike' + (out ? ', used' : ''));
+  for (const b of $('steps').querySelectorAll('[data-n]')) {
     const n = +b.dataset.n, undo = b.dataset.do === 'undo', who = undoers();
     const spent = undo && who.every(s => G.spent[s].includes(n));
     b.disabled = !ready() || !!replay || !!guess || !who.some(s => undo ? Game.back(G, s, n) >= 0 : Game.forth(G, s, n));
@@ -1103,7 +1208,7 @@ function goals(p, f) {
 function draw() {
   if (!G || $('game').hidden) return;
   const g = view(), n = g.log.length, all = [...g.log, ...g.cut], at = replay ? replay.at : look < 0 ? n : look;
-  const p = replay ? replay.board : Game.positions(all)[at], mv = replay ? replay.mv : p;
+  const p = replay ? replay.board : Game.positions(all)[at], mv = replay?.mv || p;
   const to = sel >= 0 && canMove() ? goals(p, sel) : new Map();
   cells.forEach((c, i) => {
     const sq = sqOf(i), pc = p.b[sq];
@@ -1120,13 +1225,21 @@ function draw() {
     if (r) r.textContent = Rules.name(sq)[1];
     if (f) f.textContent = Rules.name(sq)[0];
   });
-  $('arrow').innerHTML = replay ? legs(mv).map(([f, t]) => replay.back ? arrow(t, f) : arrow(f, t)).join('') : '';
+  $('arrow').innerHTML = replay?.mv ? legs(mv).map(([f, t]) => replay.back ? arrow(t, f) : arrow(f, t)).join('') : '';
+  const lost = (p.hits || []).filter(h => !to.has(h.sq)).map(wreck).join('');
+  if ($('lost').dataset.now !== lost) { $('lost').innerHTML = lost; $('lost').dataset.now = lost; }
+  $('news').hidden = !replay?.big;
+  if (replay?.big) $('news').innerHTML = `<div class="${replay.who}">${replay.icon}<p><b>${replay.big[0]}</b><span>${replay.big[1]}</span></p></div>`;
+  board.ariaBusy = String(!!replay);
   $('promo').hidden = !promo;
   if (promo) $('promo').innerHTML = [...'qrbn'].map(k => `<button data-p="${k}" aria-label="${PIECE[k]}">${art(p.t === 'w' ? k.toUpperCase() : k)}</button>`).join('');
-  $('who').textContent = alone() ? 'One phone, two players' : `You are ${SIDE[colour()]}. Game ${my.code}`;
-  $('lamp').hidden = alone();
+  const last = replay ? '' : used(g);
+  $('who').textContent = last || (alone() ? 'One phone, two players' : `You are ${SIDE[colour()]}. Game ${my.code}`);
+  $('who').className = last ? 'used' : '';
+  $('lamp').hidden = alone() || !!last;
   $('lamp').className = linked ? 'on' : '';
-  tape(all, n, at);
+  replay && !g.note && !replay.say ? tape(replay.scenes[0].log, at, at) : tape(all, n, at);       // the recording does not tell what a plane will hit
+  mini(Date.now());
   panel();
 }
 
@@ -1172,40 +1285,111 @@ function caption(mv, back) {
 function changed() {                                     // the game, or the line to the other phone, is not what it was
   if (!G || $('game').hidden) return;
   const g = view(), now = { n: g.n, log: g.log.map(Game.move) }, was = shown;
-  let same = 0;
-  while (was && same < now.log.length && now.log[same] === was.log[same]) same++;
-  if (was && was.n === now.n && same === now.log.length && same === was.log.length) return draw();
+  if (was && was.n === now.n && was.log.join() === now.log.join()) return draw();
   putDown();
   stop();
-  look = sel = -1; promo = ''; asking = 0;
+  look = sel = -1; promo = ''; asking = news = 0;
   shown = now;
-  const back = was ? was.log.length - same : 0, forth = now.log.length - same, held = dropped;
+  const held = dropped, scenes = film(was, g);
   dropped = false;
-  if (was && was.n === now.n && g.note && back + forth <= 12) {
-    const steps = [];
-    for (let i = was.log.length; i > same; i--) steps.push({ log: was.log, i, back: true });
-    for (let i = same + 1; i <= now.log.length; i++) steps.push({ log: now.log, i, back: false });
-    replay = { steps, k: -1, start: Date.now(), who: g.note[0], sign: g.note[1], n: +g.note[2] };
+  if (scenes.length) {
+    replay = { scenes, k: -1, start: Date.now(), who: g.note[0] || Rules.other(tip().t) };
     return step();
   }
   draw();
-  if (was && was.n === now.n && !back && forth === 1) fly(tip(), false, 260, 0, held);
+  if (was && was.n === now.n && now.log.length === was.log.length + 1 && now.log.join().startsWith(was.log.join())) fly(tip(), false, 260, 0, held);
 }
-function step() {                                        // shows the undone or redone move whose turn it is
+// What both phones show when the recording changes from `was` to the one in g: nothing special, or an announcement and then
+// either every move that is undone or redone, or an airstrike. Whoever keeps the game stops the clocks for the same time.
+function film(was, g) {
+  if (!was || was.n !== g.n) return [];
+  const now = g.log.map(Game.move), old = was.log, scenes = [];
+  let same = 0;
+  while (same < now.length && now[same] === old[same]) same++;
+  const steps = old.length + now.length - 2 * same, open = { log: old, i: old.length, time: INTRO, steps };
+  if (old.length === same && steps === 1 && Game.strike(now[same]))
+    return [{ ...open, call: true }, { log: now, i: now.length, time: RAID, raid: true }, { log: now, i: now.length, time: LOSS, loss: true }];
+  if (!g.note || !steps || steps > 12 || [...old.slice(same), ...now.slice(same)].some(Game.strike)) return [];
+  for (let i = old.length; i > same; i--) scenes.push({ log: old, i, back: true, time: STEP });
+  for (let i = same + 1; i <= now.length; i++) scenes.push({ log: now, i, back: false, time: STEP });
+  return [{ ...open, call: true }, ...scenes];
+}
+function step() {                                        // shows the scene whose turn it is
   if (!replay) return;
-  const k = Math.floor((Date.now() - replay.start) / STEP), s = replay.steps[k];
-  if (!s) { stop(); return draw(); }
-  if (k !== replay.k) {
-    const line = Game.positions(s.log), mv = line[s.i], at = s.back ? s.i - 1 : s.i;
-    Object.assign(replay, { k, mv, at, back: s.back, board: line[at], say: caption(mv, s.back) });
-    draw();
-    fly(mv, s.back, 800, 200);
+  let t = Date.now() - replay.start, k = 0, s;
+  while ((s = replay.scenes[k]) && t >= s.time) { t -= s.time; k++; }
+  if (!s) {
+    if (replay.scenes.at(-1).loss) news = Date.now() + 6000;
+    stop();
+    return draw();
   }
-  replay.timer = setTimeout(step, replay.start + (k + 1) * STEP - Date.now() + 5);
+  if (k !== replay.k) {
+    const line = Game.positions(s.log), mv = line[s.i], moved = s.back !== undefined;
+    Object.assign(replay, { k, mv: null, big: null, say: null, back: s.back, at: s.back ? s.i - 1 : s.i, board: s.back ? line[s.i - 1] : mv });
+    if (s.call) Object.assign(replay, call(s.steps));
+    if (s.raid) replay.at--;
+    if (s.loss || (s.raid && calm.matches)) replay.say = loss(mv.hits);
+    if (moved) {
+      const { n, sign } = act(), all = replay.scenes.length - 1;
+      replay.mv = mv;
+      replay.say = { side: replay.who, t: `${name(replay.who)} ${sign === '-' ? 'undo' : 'redo'}${you(replay.who) ? '' : 'es'} ${moves(n)}`, s: `${all > 1 ? `${k} of ${all}: ` : ''}${caption(mv, s.back)}` };
+    }
+    draw();
+    if (s.raid) raid(mv.hits);
+    if (moved) fly(mv, s.back, 800, 200);
+  }
+  replay.timer = setTimeout(step, s.time - t + 5);
+}
+const act = () => ({ sign: view().note[1], n: +view().note[2] });          // the undo or redo that was used
+// The announcement, across the board on both phones before anything moves: who used which button, and what that does.
+function call(steps) {
+  const g = view(), s = replay.who, { sign, n } = act(), title = used(g);
+  if (!g.note) {
+    const foe = Rules.other(s), theirs = SIDE[foe].toLowerCase(), k = tip().hits.length;
+    return { big: [title, k > 1 ? `It hits ${k} ${you(foe) ? 'of your' : theirs} pieces at random.` : `It hits ${you(foe) ? 'your last' : 'the last ' + theirs} piece.`],
+      icon: '<svg viewBox="0 0 48 48" aria-hidden="true"><use href="#plane"/></svg>' };
+  }
+  const replies = steps - n, what = n === 1 ? 'move' : n + ' moves', goes = sign === '-' ? (n === 1 ? 'goes back' : 'go back') : (n === 1 ? 'comes again' : 'come again');
+  return { big: [title, `${whose(s)} ${sign === '-' ? 'last ' : ''}${what} ${goes}${replies ? `, with ${you(Rules.other(s)) ? 'your' : 'the'} ${replies === 1 ? 'reply' : 'replies'}` : ''}.`],
+    icon: `<svg viewBox="0 0 48 48" aria-hidden="true"><g${sign === '-' ? '' : ' transform="matrix(-1 0 0 1 48 0)"'}><use href="#turn"/></g><text x="24" y="33.5">${n}</text></svg>` };
 }
 function stop() {
   clearTimeout(replay?.timer);
   replay = null;
+  $('sky').textContent = '';
+}
+
+// ---- The airstrike
+const middle = sq => { const i = sqOf(sq); return [i % 8 + .5, (i >> 3) + .5]; };
+function wreck(h) {                                      // a crossed-out piece where it was hit, until the next move
+  const [x, y] = middle(h.sq), cross = 'M-.37-.37L.37.37M.37-.37L-.37.37';
+  return `<g><path d="M${x - .5} ${y - .5}h1v1h-1z" fill="#21080e" opacity=".3"/><g transform="translate(${x} ${y})" fill="none" stroke-linecap="round"><path d="${cross}" stroke="#fff" stroke-width=".2"/><path d="${cross}" stroke="#c4122a" stroke-width=".12"/></g><use class="${Rules.side(h.piece)}" href="#${h.piece.toLowerCase()}" x="${x - .47}" y="${y - .47}" width=".94" height=".94" opacity=".8"/></g>`;
+}
+// The plane comes from the side of the player who called it and flies on a line over both targets. Each one goes up as it passes.
+function raid(hits) {
+  if (calm.matches) return;
+  const up = under() === (Rules.side(hits[0].piece) === 'w'), marks = [...$('lost').children], size = board.clientWidth / 8;
+  const goals = hits.map((h, i) => ({ h, mark: marks[i], at: middle(h.sq) })).sort((a, b) => (up ? b.at[1] - a.at[1] : a.at[1] - b.at[1]) || a.at[0] - b.at[0]);
+  const [a, b] = [goals[0].at, goals.at(-1).at], far = Math.hypot(b[0] - a[0], b[1] - a[1]), d = far ? [(b[0] - a[0]) / far, (b[1] - a[1]) / far] : [0, up ? -1 : 1];
+  const edge = ([x, y], [dx, dy]) => Math.min(dx ? ((dx > 0 ? 8 : 0) - x) / dx : 99, dy ? ((dy > 0 ? 8 : 0) - y) / dy : 99) + 1.6;     // how far to just outside the board
+  const before = edge(a, [-d[0], -d[1]]), way = before + far + edge(b, d), start = 500, time = 1200;
+  const place = k => `translate(${((a[0] + d[0] * (k - before) - 1.1) * size).toFixed(1)}px,${((a[1] + d[1] * (k - before) - 1.1) * size).toFixed(1)}px) rotate(${(Math.atan2(d[0], -d[1]) * 57.2958).toFixed(1)}deg)`;
+  const add = (what, [x, y], wide, extra = '') => {      // a drawing in the sky, with its middle at x, y
+    $('sky').insertAdjacentHTML('beforeend', `<svg class="${extra}" style="left:${(x - wide / 2) * 12.5}%;top:${(y - wide / 2) * 12.5}%;width:${wide * 12.5}%;height:${wide * 12.5}%"><use href="#${what}"/></svg>`);
+    return $('sky').lastElementChild;
+  };
+  for (const { h, mark, at } of goals) {
+    const t = start + time * (before + (at === a ? 0 : far)) / way, cell = cellOf(h.sq);
+    cell.insertAdjacentHTML('afterbegin', art(h.piece)); // it stands there until it is hit
+    const pc = cell.firstElementChild, ring = add('ring', at, 1.3), blast = add('blast', at, 2);
+    pc.animate([{ transform: 'none', opacity: 1 }, { transform: 'none', opacity: 1, offset: t / (t + 300) }, { transform: 'scale(1.35) rotate(28deg)', opacity: 0 }], t + 300).onfinish = () => pc.remove();
+    mark?.animate([{ opacity: 0 }, { opacity: 0 }], t + 120);
+    ring.animate([{ transform: 'scale(2.2)', opacity: 0 }, { transform: 'none', opacity: 1, offset: 300 / t }, { transform: 'none', opacity: 1 }], t).onfinish = () => ring.remove();
+    blast.animate([{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(.4)', opacity: 1, offset: .1 }, { transform: 'scale(1) rotate(12deg)', opacity: 1, offset: .5 }, { transform: 'scale(1.25) rotate(16deg)', opacity: 0 }], { duration: 520, delay: t, fill: 'both', easing: 'ease-out' }).onfinish = () => blast.remove();
+    board.animate([{ transform: 'none' }, { transform: 'translate(3px,-3px)' }, { transform: 'translate(-3px,2px)' }, { transform: 'translate(2px,2px)' }, { transform: 'none' }], { duration: 240, delay: t });
+  }
+  const jet = add('plane', [1.1, 1.1], 2.2, Rules.other(Rules.side(hits[0].piece)));
+  jet.animate([{ transform: place(0) }, { transform: place(way) }], { duration: time, delay: start, fill: 'both' }).onfinish = () => jet.remove();
 }
 
 // ---- The recording
@@ -1214,10 +1398,11 @@ function tape(all, n, at) {
   if (now === taped) return;
   taped = now;
   const line = Game.positions(all);
+  const strike = p => `<svg class="${Rules.other(Rules.side(p.hits[0].piece))}"><use href="#plane"/></svg>` + p.hits.map(h => '×' + Rules.name(h.sq)).join(' ');
   const chip = (k, side, inner, cls = '') => `<button data-k="${k}" class="${side} ${cls}${k > n ? ' gone' : ''}${k === at ? ' at' : ''}"${k === at ? ' aria-current="true"' : ''}>${inner}</button>`;
   $('tape').innerHTML = chip(0, 'w', 'Start', 'word') + all.map((_, i) => {
     const p = line[i + 1], text = p.rook ? (p.to > p.from ? 'O-O' : 'O-O-O') : (p.took ? '×' : '') + Rules.name(p.to) + (p.promo ? '=' + p.promo.toUpperCase() : '');
-    return chip(i + 1, line[i].t, art(p.piece) + text + (p.over === 'mate' ? '#' : p.check ? '+' : ''));
+    return chip(i + 1, line[i].t, (p.hits ? strike(p) : art(p.piece) + text) + (p.over === 'mate' ? '#' : p.check ? '+' : ''), p.hits ? 'air' : '');
   }).join('');
   const el = $('tape').children[at];
   $('tape').scrollTo({ left: el.offsetLeft - $('tape').offsetLeft - $('tape').clientWidth + el.offsetWidth + (at < all.length ? 70 : 12), top: el.offsetTop - $('tape').offsetTop - 60 });
@@ -1248,6 +1433,7 @@ const hitAt = e => {
 board.addEventListener('pointerdown', e => {
   if (e.button || !e.isPrimary || e.target.closest('#promo')) return;
   if (promo || asking) { promo = ''; asking = 0; return draw(); }
+  if (news) { news = 0; panel(); }
   if (!canMove()) return;
   const sq = hitAt(e), to = sel >= 0 && sq !== sel ? goals(tip(), sel) : null;
   if (to?.has(sq)) return go(sel, to.get(sq));
@@ -1309,11 +1495,11 @@ board.addEventListener('keydown', e => {
 
 $('flip').onclick = () => { turned = !turned; sel = -1; draw(); };
 $('steps').onclick = e => {
-  const b = e.target.closest('button'), n = +b?.dataset.n;
+  const b = e.target.closest('button'), n = b?.dataset.do === 'strike' ? 'strike' : +b?.dataset.n;
   if (!n) return;
-  look = sel = -1; promo = '';
+  look = sel = -1; promo = ''; news = 0;
   if (b.dataset.do === 'redo') { asking = 0; want({ do: 'redo', n }, alone() ? G.by[0] : colour()); }
-  else asking = asking === n ? 0 : n;                    // each undo works once, so ask first
+  else asking = asking === n ? 0 : n;                    // these work once, so ask first
   draw();
 };
 function undo(who) {
@@ -1322,12 +1508,19 @@ function undo(who) {
   want({ do: 'undo', n }, who);
   draw();
 }
+function strike() {
+  const who = tip().t, now = Date.now();
+  asking = 0;
+  if (!tip().check) want({ do: 'strike', left: Math.round(Game.clocks(G, now)[who]) }, who);
+  draw();
+}
 $('act1').onclick = () => {
-  if (asking) undo(alone() ? 'w' : colour());
+  if (asking === 'strike') strike();
+  else if (asking) undo(alone() ? 'w' : colour());
   else if (look >= 0) { look = -1; draw(); }
   else want({ do: 'new', n: G.n });
 };
-$('act2').onclick = () => { if (alone()) undo('b'); else { asking = 0; draw(); } };
+$('act2').onclick = () => { if (alone() && asking !== 'strike') undo('b'); else { asking = 0; draw(); } };
 $('tape').onclick = e => {                               // look at an earlier position; the game and the clocks go on
   const b = e.target.closest('button');
   if (!b || !ready() || replay) return;
