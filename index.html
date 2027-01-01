@@ -6,7 +6,7 @@
      one hosts, the other joins. The script has three parts: the chess rules, the clock and the recording; the connection between
      the phones; and the screen. -->
 <title>Clock chess</title>
-<meta name="description" content="Chess for two phones with a tournament clock. Each player can undo 1, 3 or 5 moves once a game, and has one airstrike that removes two random enemy pieces.">
+<meta name="description" content="Chess for two phones with a tournament clock and a limit for each move. Each player can undo 1, 3 or 5 moves once a game, and has one airstrike that removes two random enemy pieces.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#c4122a">
 <meta name="color-scheme" content="only light">
@@ -51,6 +51,7 @@ fieldset{border:0;margin:0;padding:0}
     <symbol id="k" viewBox="1.5 -.7 45 45"><path d="M24 3v11M19.3 7h9.4" fill="none" stroke="var(--edge,var(--ink))" stroke-width="6.4" stroke-linecap="round"/><path d="M24 3v11M19.3 7h9.4" fill="none" stroke="var(--fill)" stroke-width="2.2" stroke-linecap="round"/><g fill="var(--fill)" stroke="var(--edge,var(--ink))" stroke-width="2.2" stroke-linejoin="round"><path d="M24 17.5c1.6-4.3 5-6 8.5-5.7 4.6.4 7.8 4.1 7.3 8.9-.5 4.9-4.3 7.8-4.8 12.3l1 3.5H12l1-3.5c-.5-4.5-4.3-7.4-4.8-12.3-.5-4.8 2.7-8.5 7.3-8.9 3.5-.3 6.9 1.4 8.5 5.7z"/><use href="#foot"/></g><path d="M24 18v11.5M13.8 32c6-2.3 14.4-2.3 20.4 0" fill="none" stroke="var(--line)" stroke-width="2.2" stroke-linecap="round"/></symbol>
     <symbol id="plane" viewBox="0 0 48 48"><path d="M24 2.5c2.1 0 3.5 3 3.5 6.8v8.2L45 28.6v5l-17.5-4.8v8.4l5.3 4.3v3.7L24 42.8l-8.8 2.4v-3.7l5.3-4.3v-8.4L3 33.6v-5l17.5-11.1V9.3c0-3.8 1.4-6.8 3.5-6.8z" fill="var(--fill,currentColor)" stroke="var(--edge,none)" stroke-width="2.2" stroke-linejoin="round"/></symbol>
     <symbol id="turn" viewBox="0 0 48 48"><path d="M8.5 6v11.5H20M9.5 17A17 17 0 1 1 7.3 28" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="dial" viewBox="0 0 48 48"><path d="M24 7a18.5 18.5 0 1 0 .01 0M24 15v11l7.5 4.5" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="ring" viewBox="0 0 48 48"><g fill="none" stroke-linecap="round"><path d="M24 9a15 15 0 1 0 .01 0M24 2v12M24 34v12M2 24h12M34 24h12" stroke="#fff" stroke-width="7"/><path d="M24 9a15 15 0 1 0 .01 0M24 2v12M24 34v12M2 24h12M34 24h12" stroke="var(--red)" stroke-width="3.5"/></g></symbol>
     <symbol id="blast" viewBox="-24 -24 48 48"><path d="M0-24l5 12 11-8-3 13 11 1-10 7 7 10-13-2-1 13-7-11-9 9 0-13-13 1 9-9-10-7 13-3-5-12 11 7z" fill="var(--sun)" stroke="var(--red)" stroke-width="2.5" stroke-linejoin="round"/><path d="M0-10l3 6 6-1-4 5 4 6-7-1-3 6-3-6-7 0 4-5-3-6 7 1z" fill="#fff"/></symbol>
   </defs>
@@ -73,7 +74,7 @@ fieldset{border:0;margin:0;padding:0}
 <section id="lobby" hidden>
   <div class="poster">
     <h1>Clock chess</h1>
-    <p>Two phones, one tournament clock, a few undos and one airstrike each.</p>
+    <p>Two phones, a tournament clock, a limit for each move, a few undos and one airstrike each.</p>
     <svg viewBox="16 4 308 286" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
       <path d="M298 150L1700 1000H160V290z" fill="#a90e23"/>
       <path d="M42 146a16 16 0 0 1 16-16h224a16 16 0 0 1 16 16v180H42z" fill="#8c0a1b"/>
@@ -118,29 +119,40 @@ fieldset{border:0;margin:0;padding:0}
 #digits{width:min(100%,420px);height:104px;padding:0 0 0 .04em;border:0;border-radius:0;text-align:center;background:#fff;color:var(--ink);outline-offset:-6px}
 #digits::placeholder{color:#e9c9c2}
 .go{min-height:52px;padding:10px 24px;background:#fff;color:var(--ink);font-weight:700;font-size:18px}
-#setup{gap:14px}
-#setup h2{margin-top:-6px}
-#setup .go{width:min(100%,420px);background:var(--sun)}
-#side,#clock{width:min(100%,420px);text-align:left}
+#setup{position:relative;gap:13px;padding-bottom:14px}
+#setup .icon{position:absolute;left:20px;top:8px}
+#setup h2{margin:5px 0}
+#setup .go{position:sticky;bottom:0;z-index:2;width:min(100%,420px);background:var(--sun)}
+#side,#clock,#limit{width:min(100%,420px);text-align:left}
 #side{display:grid;grid-template-columns:auto 1fr 1fr;align-items:center;gap:4px}
 #side span{padding-right:12px;font-weight:700}
 #side label{position:relative;display:grid;place-items:center;height:48px;background:var(--bg);color:var(--fg);font-weight:700;opacity:.6;cursor:pointer}
 #side label:has(:checked){opacity:1;box-shadow:0 0 0 3px var(--sun);z-index:1}
 #clock{display:grid;gap:4px}
-#clock legend{padding:0 0 6px;font-weight:700}
+#clock legend,#limit legend{padding:0 0 6px;font-weight:700}
 #clock label{position:relative;display:grid;grid-template-columns:7em 1fr;align-items:center;gap:0 8px;min-height:46px;padding:7px 14px;background:var(--deep);line-height:1.25;cursor:pointer}
 #clock label:has(:checked){background:#fff;color:var(--ink);box-shadow:0 0 0 3px var(--sun);z-index:1}
 #clock b{font-size:18px;font-weight:700}
 #clock span{font-size:15px}
-#side input,#clock input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
-#where{font-size:15px;min-height:1.4em}
+#clock small{display:none;font-size:14px}
+#clock label:has(:checked) small{display:block}
+#limit{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+#limit legend{grid-column:1/-1}
+#limit label{position:relative;display:grid;place-items:center;height:46px;background:var(--deep);font-weight:700;cursor:pointer}
+#limit label:has(:checked){background:#fff;color:var(--ink);box-shadow:0 0 0 3px var(--sun);z-index:1}
+#setup input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+#slow{margin-top:-4px;font-size:15px;line-height:1.3}
+@media (max-width:359px){#clock label{grid-template-columns:6.2em 1fr;padding-inline:10px 6px}#clock b{font-size:16px}#clock span,#slow{font-size:14px}}
+@media (max-height:480px){#setup .go{position:static}}
+@media (max-height:620px){#setup{gap:10px}#clock label{min-height:40px;padding-block:4px}#limit label,#side label{height:42px}#clock legend,#limit legend{padding-bottom:4px}}
 </style>
 <section id="setup" class="meet" hidden>
   <button class="icon leave" aria-label="Back to the start"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
   <h2>New game</h2>
   <fieldset id="side" aria-label="You play"><span aria-hidden="true">You play</span><label class="w"><input type="radio" name="side" value="host" checked>White</label><label class="b"><input type="radio" name="side" value="guest">Black</label></fieldset>
-  <fieldset id="clock"><legend>Clock for each player</legend></fieldset>
-  <p id="where"></p>
+  <fieldset id="clock"><legend>Time for the whole game</legend></fieldset>
+  <fieldset id="limit"><legend>Limit for each move</legend></fieldset>
+  <p id="slow">Too slow: you miss the turn. In check: you lose.</p>
   <button id="begin" class="go"></button>
 </section>
 
@@ -172,10 +184,10 @@ fieldset{border:0;margin:0;padding:0}
 #lamp{display:inline-block;width:10px;height:10px;margin-right:8px;border-radius:50%;border:2px solid #fff}
 #lamp.on{background:#fff}
 #who.used{display:block;padding:0 9px;background:var(--ink);color:var(--sun)}
-/* The small clock: a yellow tab on the board's upper edge, the same for both players, with a white or a black dial like the two on the start screen. */
-#mini{--k:28px;order:1;display:flex;align-items:center;gap:calc(var(--k)*.28);height:var(--k);padding:0 calc(var(--k)*.42);background:var(--sun);color:var(--ink);font-size:calc(var(--k)*.6);line-height:1;font-variant-numeric:tabular-nums}
+/* The limit for the move in hand: a yellow tab on the board's upper edge that drains as the time passes, with a white or a black dial like the two on the start screen. */
+#mini{--k:28px;order:1;display:flex;align-items:center;gap:calc(var(--k)*.28);height:var(--k);padding:0 calc(var(--k)*.42);background:linear-gradient(90deg,var(--sun) var(--left,100%),#fff2cc 0);color:var(--ink);font-size:calc(var(--k)*.6);line-height:1;font-variant-numeric:tabular-nums}
 @supports (width:1cqw){#mini{--k:clamp(24px,30px + (100cqh - 664px)*.06,min(32px,8.2cqi))}}
-#mini b{font-size:calc(var(--k)*.82);letter-spacing:0}
+#mini b{min-width:2.1em;font-size:calc(var(--k)*.82);letter-spacing:0;text-align:right}
 #mini i{width:calc(var(--k)*.7);height:calc(var(--k)*.7);border:calc(var(--k)*.09) solid var(--ink);border-radius:50%;background:linear-gradient(var(--fg),var(--fg)) 50% 14%/2px 45% no-repeat,linear-gradient(var(--fg),var(--fg)) 77% 50%/38% 2px no-repeat,var(--bg)}
 #mini.held i{width:calc(var(--k)*.44);height:calc(var(--k)*.56);border-width:0 calc(var(--k)*.15);border-radius:0;background:none}
 #mini.low b{color:var(--red)}
@@ -290,7 +302,7 @@ fieldset{border:0;margin:0;padding:0}
    Squares run 0 (a8) to 63 (h1). Capital letters are White's pieces.
    A recorded move is a short string: the move, then what that player's clock showed after it, in tenths of a second.
    "e2e4/9000" is e2 to e4 with 15 minutes left. "e7e8q/412" promotes to a queen with 41.2 seconds left.
-   "*d7f6/9000" is an airstrike that removed the pieces on d7 and f6.
+   "*d7f6/9000" is an airstrike that removed the pieces on d7 and f6. "-/8700" is a missed turn: the limit for one move ran out.
    Games without a clock leave the time out. */
 const Rules = (() => {
   const side = p => !p ? '' : p < 'a' ? 'w' : 'b';
@@ -405,6 +417,10 @@ const Rules = (() => {
 
   // The position after one more move. `past` is every position so far. The extra facts say what moved, for the screen.
   function next(past, m) {
+    if (m === '-') {                                      // a missed turn is not chess either: nothing moves, and the other side goes on. In check it loses the game
+      const s = past[past.length - 1], n = fill({ b: s.b, t: other(s.t), c: s.c, ep: -1, h: s.h + 1 });
+      return Object.assign(s.check ? Object.assign(n, { check: false, moves: [], over: 'slow', win: n.t }) : settle(past, n), { from: -1, to: -1, piece: '', promo: '', took: '', tookAt: -1, rook: null, missed: s.t });
+    }
     if (m[0] === '*') {
       const s = past[past.length - 1], hit = m.slice(1).match(/../g).map(square);
       return Object.assign(settle(past, fill(bomb(s, hit))), { from: -1, to: -1, piece: '', promo: '', took: '', tookAt: -1, rook: null, hits: hit.map(sq => ({ sq, piece: s.b[sq] })) });
@@ -429,9 +445,10 @@ const Rules = (() => {
 /* The game itself: what is recorded and what a player may ask for.
    `log` is the recording. Everything on the board and on the clocks is worked out from it, so going back is just a shorter log.
    `cut` holds the moves that were undone, until a new move replaces them, and `by` says who undid each of them.
-   `used` and `run` are the clock of the turn in progress: time already used, and since when it has been running (0 = stopped). */
+   `used` and `run` are the clock of the turn in progress: time already used, and since when it has been running (0 = stopped).
+   `limit` is how many seconds one move may take, 0 for no limit. It is separate from the clock for the whole game. */
 const Game = (() => {
-  const V = 3;                                            // 1 had a die, 2 had no airstrike; different versions cannot play each other
+  const V = 4;                                            // 1 had a die, 2 no airstrike, 3 no limit for a move; different versions cannot play each other
   // The clocks of the big tournaments, in seconds. `add` comes after every move.
   // The World Championship match gives nothing extra for the first 40 moves, then `more`, and only then `add`.
   const CLOCKS = {
@@ -441,15 +458,18 @@ const Game = (() => {
     classical: { start: 7200, add: 30, first: 40, more: 1800 },
     none: { start: 0, add: 0 }
   };
+  const LIMITS = [10, 30, 60, 120, 0];                    // seconds for one move, 0 = no limit
   const STEPS = [1, 3, 5];                                // how many moves an undo or redo button covers
   const LAG = 5000;                                       // how much a slow connection may count in the other player's favour
 
-  const fresh = (white = 'host', clock = 'rapid', n = 1) =>
-    ({ v: V, n, white, clock, log: [], cut: [], by: '', spent: { w: '', b: '' }, out: false, used: 0, run: 0, id: 0, note: '' });
+  const fresh = (white = 'host', clock = 'rapid', limit = 0, n = 1) =>
+    ({ v: V, n, white, clock, limit, log: [], cut: [], by: '', spent: { w: '', b: '' }, out: false, used: 0, run: 0, id: 0, note: '' });
   const timed = g => CLOCKS[g.clock].start > 0;
   const move = t => t.split('/')[0];
   const turn = g => g.log.length % 2 ? 'b' : 'w';
-  const strike = t => t[0] === '*';
+  const strike = t => t[0] === '*', missed = t => t[0] === '-';
+  const ticks = g => timed(g) || g.limit > 0;             // is there any time to measure?
+  const idle = g => g.log.length > 1 && g.log.slice(-2).every(missed);     // both players missed a turn: nobody is there, so time stops until the next move
   const struck = (g, who) => g.log.some((t, i) => strike(t) && (i % 2 ? 'b' : 'w') === who);      // has this player used the airstrike?
   const wall = g => g.log.reduce((at, t, i) => strike(t) ? i + 1 : at, 0);                       // nothing up to the last airstrike can be undone
 
@@ -463,7 +483,7 @@ const Game = (() => {
       line.length = same + 1;
       for (const m of log.slice(same).map(move)) {
         const p = line[line.length - 1];
-        if (!(strike(m) ? Rules.strikes(p) : p.moves).includes(m)) throw Error('illegal move');
+        if (!(missed(m) ? !p.over : (strike(m) ? Rules.strikes(p) : p.moves).includes(m))) throw Error('illegal move');
         line.push(Rules.next(line, m));
         done.push(m);
       }
@@ -484,6 +504,7 @@ const Game = (() => {
     return n % 2 ? { w: last(n - 1), b: last(n - 2) } : { w: last(n - 2), b: last(n - 1) };
   }
   const gone = (g, now) => g.used + (g.run ? Math.max(0, now - g.run) : 0);
+  const left = (g, now) => g.limit ? g.limit * 1000 - gone(g, now) : Infinity;        // of the limit for the move in hand
   function clocks(g, now) {                               // what they show now; below zero means the time is up
     const t = timed(g) ? bank(g) : { w: 0, b: 0 }, who = turn(g);
     t[who] = g.out ? 0 : t[who] - gone(g, now);
@@ -512,24 +533,25 @@ const Game = (() => {
   // The new game's clock is stopped; whoever keeps the game starts it. An airstrike is aimed here, by chance, never by the player.
   function ask(g, who, a, now, random = Math.random) {
     const p = tip(g), n = g.log.length, mine = who === p.t && !p.over;
-    if (a.do === 'new') return p.over && a.n === g.n ? { ...fresh(g.white === 'host' ? 'guest' : 'host', g.clock, g.n + 1), id: g.id + 1 } : null;
+    if (a.do === 'new') return p.over && a.n === g.n ? { ...fresh(g.white === 'host' ? 'guest' : 'host', g.clock, g.limit, g.n + 1), id: g.id + 1 } : null;
     if (a.id !== g.id) return null;                       // about a position that has changed since
     const to = change => ({ ...g, out: false, used: 0, run: 0, note: '', ...change, id: g.id + 1 });
     const flag = () => to({ out: true, cut: [], by: '' });
-    const had = timed(g) ? bank(g)[who] : 0, here = had - gone(g, now);
+    const had = timed(g) ? bank(g)[who] : Infinity, here = gone(g, now), most = g.limit ? g.limit * 1000 : Infinity, k = (n >> 1) + 1;
+    const record = (m, ms) => to({ log: [...g.log, timed(g) ? m + '/' + Math.max(1, Math.round(ms / 100)) : m], cut: [], by: '' });
+    // A missed turn costs the whole limit and earns nothing, but the extra time after move 40 does not depend on it.
+    const miss = () => had <= most ? flag() : record('-', had - most + (k === CLOCKS[g.clock].first ? bonus(g, k) : 0));
     switch (a.do) {
       case 'move': case 'strike': {
         const air = a.do === 'strike' && canStrike(g, who) ? Rules.strikes(p) : [];
         if (!mine || !(a.do === 'strike' ? air.length : p.moves.includes(a.m))) return null;
-        let turn = air.length ? air[Math.floor(random() * air.length)] : a.m;
-        if (timed(g)) {                                   // the player's own phone knows best how long the move took, within reason
-          const left = Math.min(had, Number.isFinite(a.left) ? Math.min(a.left, here + LAG) : here);
-          if (left <= 0) return flag();
-          turn += '/' + Math.max(1, Math.round((left + bonus(g, (n >> 1) + 1)) / 100));
-        }
-        return to({ log: [...g.log, turn], cut: [], by: '' });
+        // The player's own phone knows best how long the move took, within reason.
+        const took = Math.max(0, Number.isFinite(a.took) ? Math.max(a.took, here - LAG) : here);
+        if (took >= Math.min(had, most)) return had <= most ? flag() : miss();
+        return record(air.length ? air[Math.floor(random() * air.length)] : a.m, had - took + bonus(g, k));
       }
-      case 'flag': return mine && timed(g) && n && here <= LAG ? flag() : null;
+      case 'flag': return mine && timed(g) && n && had - here <= LAG ? flag() : null;
+      case 'miss': return mine && g.limit && n && most - here <= LAG ? miss() : null;
       case 'undo': {
         const k = back(g, who, a.n);
         return k < 0 ? null : to({ log: g.log.slice(0, k), cut: [...g.log.slice(k), ...g.cut], by: who.repeat(n - k) + g.by,
@@ -546,20 +568,21 @@ const Game = (() => {
   // Checks a game that came from storage or from the other phone. Returns a clean copy, or null.
   function read(g) {
     try {
-      const { v, n, white, clock, log, cut, by, spent: { w, b }, out, used, run, id, note } = g;
+      const { v, n, white, clock, limit, log, cut, by, spent: { w, b }, out, used, run, id, note } = g;
       const count = x => Number.isSafeInteger(x) && x >= 0, text = (x, shape) => typeof x === 'string' && shape.test(x);
-      if (v !== V || !count(n) || !count(id) || !['host', 'guest'].includes(white) || !Object.hasOwn(CLOCKS, clock)) return null;
-      const shape = CLOCKS[clock].start ? /^([a-h][1-8][a-h][1-8][qrbn]?|\*([a-h][1-8]){1,2})\/[1-9]\d{0,6}$/ : /^([a-h][1-8][a-h][1-8][qrbn]?|\*([a-h][1-8]){1,2})$/;
+      if (v !== V || !count(n) || !count(id) || !['host', 'guest'].includes(white) || !Object.hasOwn(CLOCKS, clock) || !LIMITS.includes(limit)) return null;
+      const shape = CLOCKS[clock].start ? /^([a-h][1-8][a-h][1-8][qrbn]?|\*([a-h][1-8]){1,2}|-)\/[1-9]\d{0,6}$/ : /^([a-h][1-8][a-h][1-8][qrbn]?|\*([a-h][1-8]){1,2}|-)$/;
       if (![log, cut].every(l => Array.isArray(l) && l.length < 1500 && l.every(t => text(t, shape)))) return null;
+      if (!limit && [...log, ...cut].some(missed)) return null;
       if (cut.some(strike) || [0, 1].some(k => log.filter((t, i) => strike(t) && i % 2 === k).length > 1)) return null;      // one each, never undone
       if (!text(by, /^[wb]*$/) || by.length !== cut.length || !text(note, /^([wb][+-][135])?$/)) return null;
       if (![w, b].every(s => text(s, /^[135]{0,3}$/) && new Set(s).size === s.length)) return null;
       if (typeof out !== 'boolean' || (out && !(CLOCKS[clock].start && log.length)) || !(used >= 0 && used < 1e9) || !(run >= 0 && run < 1e15)) return null;
       positions([...log, ...cut]);                        // throws when a move is illegal
-      return { v, n, white, clock, log, cut, by, spent: { w, b }, out, used, run, id, note };
+      return { v, n, white, clock, limit, log, cut, by, spent: { w, b }, out, used, run, id, note };
     } catch { return null; }
   }
-  return { V, LAG, STEPS, fresh, timed, move, strike, struck, positions, tip, clocks, gone, back, forth, canStrike, ask, read };
+  return { V, LAG, LIMITS, STEPS, fresh, timed, ticks, idle, move, strike, struck, missed, positions, tip, clocks, gone, left, back, forth, canStrike, ask, read };
 })();
 </script>
 
@@ -829,10 +852,10 @@ const tab = () => { try { return sessionStorage; } catch { return null; } }, pho
 
 const SIDE = { w: 'White', b: 'Black' }, PIECE = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
 const CLOCK = {
-  blitz: ['Blitz', '3 min + 2 s a move', 'Used at the World Blitz Championship'],
-  rapid: ['Rapid', '15 min + 10 s a move', 'Used at the World Rapid Championship'],
-  fast: ['Fast classic', '45 min + 30 s a move', 'Used on the Total Chess World Championship Tour'],
-  classical: ['Classical', '2\u00a0h for 40\u00a0moves, then 30\u00a0min + 30\u00a0s a move', 'Used at the World Championship match'],
+  blitz: ['Blitz', '3 min + 2 s a move', 'World Blitz Championship'],
+  rapid: ['Rapid', '15 min + 10 s a move', 'World Rapid Championship'],
+  fast: ['Fast classic', '45 min + 30 s a move', 'Total Chess World Championship Tour'],
+  classical: ['Classical', '2\u00a0h for 40\u00a0moves, then 30\u00a0min + 30\u00a0s a move', 'World Championship match'],
   none: ['No clock', 'As long as you like', '']
 };
 const TROUBLE = {
@@ -848,6 +871,7 @@ const INTRO = 2200;                                      // the announcement tha
 const STEP = 1300;                                       // each move that goes back, or comes again
 const RAID = 2100;                                       // the plane over the board
 const LOSS = 1000;                                       // a look at what it hit, before the next clock starts
+const MISS = 1900;                                       // the announcement that a turn was missed
 
 let my = null, G = null, link = null, linked = false;    // this phone's part, the game, the line to the other phone
 let guess = null;                                        // guest only: the game with our own move in it, until the host has answered
@@ -862,8 +886,9 @@ function pack(g) {
   return { ...g, log: g.log.join(' '), cut: g.cut.join(' '), used: Math.round(Game.gone(g, t)), run: g.run ? Math.max(0, g.run - t) : -1 };
 }
 function unpack(g, live) {                               // live: the clock is running on the other phone
-  const split = s => s ? s.split(' ') : [];              // a game saved before there were airstrikes can go on
-  try { return Game.read({ ...g, v: g.v === 2 && !live ? Game.V : g.v, log: split(g.log), cut: split(g.cut), run: live && g.run >= 0 ? Date.now() + g.run : 0 }); } catch { return null; }
+  const split = s => s ? s.split(' ') : [];
+  const old = !live && (g.v === 2 || g.v === 3) ? { v: Game.V, limit: g.clock === 'none' ? 0 : 30 } : {};      // a game saved before there were airstrikes or limits can go on
+  try { return Game.read({ ...g, ...old, log: split(g.log), cut: split(g.cut), run: live && g.run >= 0 ? Date.now() + g.run : 0 }); } catch { return null; }
 }
 
 // ---- What this phone may do now
@@ -872,7 +897,12 @@ const colour = () => alone() ? '' : (my.role === 'host') === (G.white === 'host'
 const view = () => guess || G;
 const tip = () => Game.tip(view());
 const ready = () => alone() || linked;
-const late = () => { const g = view(); return !!g.run && Game.clocks(g, Date.now())[tip().t] <= 0; };
+// What has run out for the player to move: 'flag' for the whole game, 'miss' for this move, '' for nothing yet. `more` is some extra time.
+function over(g, now, more = 0) {
+  const total = Game.timed(g) ? Game.clocks(g, now)[Game.tip(g).t] : Infinity, turn = Game.left(g, now);
+  return !g.run || Math.min(total, turn) > -more ? '' : total <= turn ? 'flag' : 'miss';
+}
+const late = () => !!over(view(), Date.now());
 const mine = () => { const p = tip(); return !p.over && ready() && (alone() || p.t === colour()); };
 const canMove = () => mine() && !replay && !guess && look < 0 && !late();
 
@@ -894,7 +924,7 @@ function commit(g) {
 }
 const tell = () => link?.send(() => ({ game: pack(G) }));
 function pace(until = Date.now()) {                      // the clock runs while a game is on and both phones are there
-  const on = Game.timed(G) && G.log.length > 0 && !Game.tip(G).over && ready();
+  const on = Game.ticks(G) && G.log.length > 0 && !Game.idle(G) && !Game.tip(G).over && ready();
   if (on && !G.run) G = { ...G, run: Math.max(Date.now(), rest) };
   if (!on && G.run) G = { ...G, used: Game.gone(G, until), run: 0 };
 }
@@ -913,7 +943,7 @@ function hear(d) {                                       // a message from the o
     $('game').hidden ? enter() : changed();
     return save();
   }
-  const now = Date.now(), a = { do: d.do, m: d.m, n: d.n, id: d.id, left: d.left };
+  const now = Date.now(), a = { do: d.do, m: d.m, n: d.n, id: d.id, took: d.took };
   if (now >= rest && commit(Game.ask(G, Rules.other(colour()), a, now))) return;
   tell();
 }
@@ -951,16 +981,15 @@ function setup(role, code = '') {                        // which side, which cl
   show('setup');
 }
 $('begin').onclick = () => {
-  const picked = name => document.querySelector(`[name=${name}]:checked`).value, clock = picked('clock');
-  keep(phone(), clock, KEY + '-clock');
-  if (plan.role === 'local') begin('local', '', Game.fresh('host', clock));
-  else host(plan.code, Game.fresh(picked('side'), clock));
+  const picked = name => document.querySelector(`[name=${name}]:checked`).value, clock = picked('clock'), limit = +picked('limit');
+  keep(phone(), { clock, limit }, KEY + '-time');
+  if (plan.role === 'local') begin('local', '', Game.fresh('host', clock, limit));
+  else host(plan.code, Game.fresh(picked('side'), clock, limit));
 };
 {
-  const last = read(phone(), KEY + '-clock'), about = () => { $('where').textContent = CLOCK[document.querySelector('[name=clock]:checked').value][2]; };
-  $('clock').insertAdjacentHTML('beforeend', Object.keys(CLOCK).map(k => `<label><input type="radio" name="clock" value="${k}"${k === (Object.hasOwn(CLOCK, last) ? last : 'rapid') ? ' checked' : ''}><b>${CLOCK[k][0]}</b><span>${CLOCK[k][1]}</span></label>`).join(''));
-  $('clock').onchange = about;
-  about();
+  const last = read(phone(), KEY + '-time') || {}, clock = Object.hasOwn(CLOCK, last.clock) ? last.clock : 'rapid', limit = Game.LIMITS.includes(last.limit) ? last.limit : 30;
+  $('clock').insertAdjacentHTML('beforeend', Object.keys(CLOCK).map(k => `<label><input type="radio" name="clock" value="${k}"${k === clock ? ' checked' : ''}><b>${CLOCK[k][0]}</b><span>${CLOCK[k][1]}<small>${CLOCK[k][2]}</small></span></label>`).join(''));
+  $('limit').insertAdjacentHTML('beforeend', Game.LIMITS.map(s => `<label><input type="radio" name="limit" value="${s}"${s === limit ? ' checked' : ''}>${!s ? 'None' : s < 60 ? s + ' s' : s / 60 + ' min'}</label>`).join(''));
 }
 // This phone keeps its own game code, so the join link it shares never changes.
 function host(code, game) {
@@ -1037,7 +1066,7 @@ async function meet() {                                  // the waiting screen
   $('code').textContent = code;
   $('waitsay').textContent = '';
   $('how').textContent = web ? 'Scan this with the other phone, send the link, or enter the code there.' : 'Open this page on the other phone, tap Join a game and enter this code.';
-  $('terms').textContent = `You play ${SIDE[colour()]}. ${name}${Game.timed(G) ? ': ' + times : ''}.`;
+  $('terms').textContent = `You play ${SIDE[colour()]}. ${name}${Game.timed(G) ? ': ' + times : ''}.${G.limit ? ` ${span(G.limit).replace(/^./, c => c.toUpperCase())} for each move.` : ''}`;
   $('share').hidden = !web;
   $('share').textContent = navigator.share ? 'Share link' : 'Copy join link';
   $('qr').hidden = true;
@@ -1072,11 +1101,11 @@ function tick() {
   if (!$('clocks').hidden) faces(now);
   else if (look >= 0) put($('sub'), looked());
   if (replay || guess || !G.run) return;
-  const who = tip().t, left = Game.clocks(G, now)[who], own = alone() || who === colour();
+  const who = tip().t, own = alone() || who === colour(), up = over(G, now, keeper && !own ? Game.LAG : 0);    // a guest's phone reports its own time first
   if (keeper) {
-    if (left <= (own ? 0 : -Game.LAG)) commit(Game.ask(G, who, { do: 'flag', id: G.id }, now));    // a guest's phone reports its own flag first
+    if (up) commit(Game.ask(G, who, { do: up, id: G.id }, now));
     else if (now - saved > 2000) save();
-  } else if (own && left <= 0 && !flagged) { flagged = true; want({ do: 'flag' }); draw(); }
+  } else if (own && up && !flagged) { flagged = true; want({ do: up }); draw(); }
 }
 function digital(ms) {                                     // 1:59:59, 14:32, and tenths for the last ten seconds
   ms = Math.max(0, ms);
@@ -1096,15 +1125,17 @@ function faces(now) {                                    // the two clock faces 
   }
 }
 
-function mini(now) {                                     // the running clock once more, small, at the top, where no message covers it
-  const g = view(), p = tip(), el = $('mini');
-  el.hidden = !Game.timed(g) || !!p.over;
+function mini(now) {                                     // at the top: what is left of the limit for the move in hand. The tab drains with it
+  const g = view(), p = tip(), el = $('mini'), full = g.limit * 1000;
+  el.hidden = !full || !!p.over;
   if (el.hidden) return;
-  const left = Game.clocks(g, now)[p.t], look = p.t + (left < 20000 ? ' low' : '') + (!g.run || g.run > now ? ' held' : '');
+  const left = Math.max(0, Game.left(g, now)), look = p.t + (left < Math.min(10000, full / 3) ? ' low' : '') + (!g.run || g.run > now ? ' held' : '');
   if (el.className !== look) el.className = look;
+  el.style.setProperty('--left', (100 * left / full).toFixed(1) + '%');
   put(el.children[1], whose(p.t) + ' move');
   put(el.lastElementChild, digital(left));
 }
+const span = s => s < 60 ? `${s} seconds` : s === 60 ? '1 minute' : `${s / 60} minutes`;
 
 // ---- Words in place of the clocks
 const moves = n => `${n} ${n === 1 ? 'move' : 'moves'}`;
@@ -1113,17 +1144,19 @@ const name = s => you(s) ? 'You' : SIDE[s], whose = s => you(s) ? 'Your' : SIDE[
 const spots = hits => hits.map(h => `${PIECE[h.piece.toLowerCase()]} on ${Rules.name(h.sq)}`).join(', ').replace(/^./, c => c.toUpperCase());
 const looked = () => {                                   // about the recorded move being looked at
   const g = view(), p = Game.positions([...g.log, ...g.cut])[look];
-  return p?.hits ? spots(p.hits) + '.' : times(Date.now());
+  return p?.hits ? spots(p.hits) + '.' : p?.missed ? 'Missed this turn.' : times(Date.now());
 };
-function used(g) {                                       // the button that was used last, until it is old news
+function used(g) {                                       // the button that was used last, or a missed turn, until it is old news
   if (g.note) return `${name(g.note[0])} used ${g.note[1] === '-' ? 'Undo' : 'Redo'}\u00a0${g.note[2]}`;
-  const n = g.log.length, i = [n - 1, n - 2].find(i => i >= 0 && Game.strike(g.log[i]));
-  return i === undefined ? '' : `${name(i % 2 ? 'b' : 'w')} used the airstrike`;
+  const n = g.log.length, by = i => name(i % 2 ? 'b' : 'w');
+  if (n && Game.missed(g.log[n - 1])) return `${by(n - 1)} missed a turn`;
+  const i = [n - 1, n - 2].find(i => i >= 0 && Game.strike(g.log[i]));
+  return i === undefined ? '' : `${by(i)} used the airstrike`;
 }
 function words() {
   const g = view(), p = tip();
   if (!ready()) {
-    const still = Game.timed(g) && !p.over ? 'The clocks have stopped.' : 'The game is saved.';
+    const still = Game.ticks(g) && !p.over ? 'The clocks have stopped.' : 'The game is saved.';
     return trouble ? { t: 'Not connected', s: trouble }
       : my.role === 'host' ? { t: 'Waiting for the other phone', s: `${still} They can join again with code ${my.code}.` }
       : { t: 'Reconnecting', s: `${still} The game carries on when the host phone answers.` };
@@ -1145,12 +1178,13 @@ function words() {
   }
   if (p.over) return { side: p.win || p.t, king: p.win, t: ending(p), s: undoers().some(s => Game.STEPS.some(n => Game.back(G, s, n) >= 0)) ? 'Use Undo to try another line.' : '', acts: ['New game'] };
   if (news) return loss(p.hits);
+  if (Game.idle(g)) return { side: p.t, t: 'Both missed a turn', s: `The clocks wait until ${you(p.t) ? 'you move' : SIDE[p.t] + ' moves'}.` };
   if (!Game.timed(g)) return { side: p.t, t: you(p.t) ? 'Your move' : `${SIDE[p.t]} to move`, s: p.check ? 'In check' : '' };
   return null;                                           // the clocks
 }
 function ending(p) {
   const won = you(p.win) ? 'You\u00a0win.' : `${SIDE[p.win]}\u00a0wins.`;
-  return { mate: 'Checkmate. ' + won, time: p.win ? 'Out of time. ' + won : `A draw. ${SIDE[p.t]} is out of time, but a lone king cannot win.`, stale: 'Stalemate. A draw.', bare: 'A draw. Too few pieces to mate.',
+  return { mate: 'Checkmate. ' + won, slow: 'Too slow in check. ' + won, time: p.win ? 'Out of time. ' + won : `A draw. ${SIDE[p.t]} is out of time, but a lone king cannot win.`, stale: 'Stalemate. A draw.', bare: 'A draw. Too few pieces to mate.',
     three: 'A draw. Same position three times.', fifty: 'A draw. 50 moves with no capture or pawn move.' }[p.over];
 }
 function loss(hits) {                                    // what an airstrike hit
@@ -1282,6 +1316,7 @@ function fly(mv, back, time, wait = 0, held = false) {   // the board already sh
   }
 }
 function caption(mv, back) {
+  if (mv.missed) return `${SIDE[mv.missed]}\u2019s missed turn ${back ? 'goes back' : 'comes again'}`;
   const at = Rules.name, side = SIDE[Rules.side(mv.piece)], kind = p => PIECE[p.toLowerCase()], [f, t] = [at(mv.from), at(mv.to)];
   if (mv.rook) return back ? `${side} king back to ${f}, rook back to ${at(mv.rook[0])}` : `${side} castles: king to ${t}, rook to ${at(mv.rook[1])}`;
   if (back) return `${side} ${kind(mv.piece)} back from ${t} to ${f}` + (mv.took ? `, ${SIDE[Rules.side(mv.took)]} ${kind(mv.took)} returns` : '');
@@ -1314,6 +1349,7 @@ function film(was, g) {
   const steps = old.length + now.length - 2 * same, open = { log: old, i: old.length, time: INTRO, steps };
   if (old.length === same && steps === 1 && Game.strike(now[same]))
     return [{ ...open, call: true }, { log: now, i: now.length, time: RAID, raid: true }, { log: now, i: now.length, time: LOSS, loss: true }];
+  if (old.length === same && steps === 1 && Game.missed(now[same])) return [{ ...open, time: MISS, call: true }];
   if (!g.note || !steps || steps > 12 || [...old.slice(same), ...now.slice(same)].some(Game.strike)) return [];
   for (let i = old.length; i > same; i--) scenes.push({ log: old, i, back: true, time: STEP });
   for (let i = same + 1; i <= now.length; i++) scenes.push({ log: now, i, back: false, time: STEP });
@@ -1336,21 +1372,23 @@ function step() {                                        // shows the scene whos
     if (s.loss || (s.raid && calm.matches)) replay.say = loss(mv.hits);
     if (moved) {
       const { n, sign } = act(), all = replay.scenes.length - 1;
-      replay.mv = mv;
+      replay.mv = mv.missed ? null : mv;
       replay.say = { side: replay.who, t: `${name(replay.who)} ${sign === '-' ? 'undo' : 'redo'}${you(replay.who) ? '' : 'es'} ${moves(n)}`, s: `${all > 1 ? `${k} of ${all}: ` : ''}${caption(mv, s.back)}` };
     }
     draw();
     if (s.raid) raid(mv.hits);
-    if (moved) fly(mv, s.back, 800, 200);
+    if (moved && !mv.missed) fly(mv, s.back, 800, 200);
   }
   replay.timer = setTimeout(step, s.time - t + 5);
 }
 const act = () => ({ sign: view().note[1], n: +view().note[2] });          // the undo or redo that was used
 // The announcement, across the board on both phones before anything moves: who used which button, and what that does.
 function call(steps) {
-  const g = view(), s = replay.who, { sign, n } = act(), title = used(g);
+  const g = view(), s = replay.who, { sign, n } = act(), title = used(g), p = tip();
+  if (p.missed && !g.note) return { big: [title, `The ${span(g.limit)} for the move ran out. ${p.over === 'slow' ? 'In check, that loses the game.' : you(p.t) ? 'Your move.' : SIDE[p.t] + ' to move.'}`],
+    icon: '<svg viewBox="0 0 48 48" aria-hidden="true"><use href="#dial"/></svg>' };
   if (!g.note) {
-    const foe = Rules.other(s), theirs = SIDE[foe].toLowerCase(), k = tip().hits.length;
+    const foe = Rules.other(s), theirs = SIDE[foe].toLowerCase(), k = p.hits.length;
     return { big: [title, k > 1 ? `It hits ${k} ${you(foe) ? 'of your' : theirs} pieces at random.` : `It hits ${you(foe) ? 'your last' : 'the last ' + theirs} piece.`],
       icon: '<svg viewBox="0 0 48 48" aria-hidden="true"><use href="#plane"/></svg>' };
   }
@@ -1407,7 +1445,7 @@ function tape(all, n, at) {
   const chip = (k, side, inner, cls = '') => `<button data-k="${k}" class="${side} ${cls}${k > n ? ' gone' : ''}${k === at ? ' at' : ''}"${k === at ? ' aria-current="true"' : ''}>${inner}</button>`;
   $('tape').innerHTML = chip(0, 'w', 'Start', 'word') + all.map((_, i) => {
     const p = line[i + 1], text = p.rook ? (p.to > p.from ? 'O-O' : 'O-O-O') : (p.took ? '×' : '') + Rules.name(p.to) + (p.promo ? '=' + p.promo.toUpperCase() : '');
-    return chip(i + 1, line[i].t, (p.hits ? strike(p) : art(p.piece) + text) + (p.over === 'mate' ? '#' : p.check ? '+' : ''), p.hits ? 'air' : '');
+    return chip(i + 1, line[i].t, (p.missed ? '<svg><use href="#dial"/></svg>missed' : p.hits ? strike(p) : art(p.piece) + text) + (p.over === 'mate' ? '#' : p.check ? '+' : ''), p.hits ? 'air' : '');
   }).join('');
   const el = $('tape').children[at];
   $('tape').scrollTo({ left: el.offsetLeft - $('tape').offsetLeft - $('tape').clientWidth + el.offsetWidth + (at < all.length ? 70 : 12), top: el.offsetTop - $('tape').offsetTop - 60 });
@@ -1422,12 +1460,12 @@ function go(f, t) {
 }
 function send(m) {
   promo = '';
-  const now = Date.now(), who = tip().t, a = { do: 'move', m, id: G.id, left: Math.round(Game.clocks(G, now)[who]) };
+  const now = Date.now(), who = tip().t, a = { do: 'move', m, id: G.id, took: Math.round(Game.gone(G, now)) };
   if (my.role !== 'guest') return want({ do: 'move', m }, who);
   const g = Game.ask(G, who, a, now);
-  if (!g || g.out) return draw();
+  if (!g || g.out || Game.missed(g.log[g.log.length - 1])) return draw();
   want(a);
-  guess = { ...g, run: Game.timed(g) ? now : 0 };        // show it now; the host's answer replaces it
+  guess = { ...g, run: Game.ticks(g) ? now : 0 };        // show it now; the host's answer replaces it
   changed();
 }
 const own = sq => { const p = tip(); return Rules.side(p.b[sq]) === p.t; };
@@ -1514,9 +1552,9 @@ function undo(who) {
   draw();
 }
 function strike() {
-  const who = tip().t, now = Date.now();
+  const who = tip().t;
   asking = 0;
-  if (!tip().check) want({ do: 'strike', left: Math.round(Game.clocks(G, now)[who]) }, who);
+  if (!tip().check) want({ do: 'strike', took: Math.round(Game.gone(G, Date.now())) }, who);
   draw();
 }
 $('act1').onclick = () => {
